@@ -34,7 +34,7 @@ hud='<svg class="t0" width="1280" height="190">'+star(26,1270,180)+'</svg>'
 CM={('Kastari Sentra' if a=='Kastari' else a):b for a,b in d['CH']}
 hero+=d['T1']['hero']; hud+=d['T1']['hud']; hpbg+=d['T1']['starhp']; hhero+=d['T1']['hhero']
 W={'#00205e':'#a8195a','#013083':'#a8195a','#012b78':'#b5245f','#013a96':'#c93a7c','#c9dcff':'#ffd9e8','#5a86d8':'#e58bb3','#1d468f':'#c93a7c','#fb0628':'#fed505','#fa0550':'#5b1fa0','#4a5f8f':'#8a4a66','rgba(0,18,56,.75)':'rgba(70,8,38,.75)'}
-KHUSUS={'#home .sl':'color:#fff','.b.pk':'background:#fff;color:#a8195a','#home .pk svg':'background:#a8195a','#home .pk.f svg':'box-shadow:0 0 0 5px #d63f7e,0 0 0 12px #fed505','#tkb':'box-shadow:0 0 0 4px #d63f7e','.b.sel':'color:#4a0626','#btns .hi svg':'stroke:#4a0626','.kt.x b:before':'border-color:#4a0626','.wk':'background:#8f1249','.row .b svg':'stroke:#4a0626','#btns .hi.kc2':'color:#4a0626','header':'background:#d63f7e'}
+KHUSUS={'#home .kps':'background:#a8195a','#home .kps .mt':'display:none','#home.mlm .kps .bl':'display:none','#home .kps .bg':'display:inline-block','#home .sl':'color:#fff','.b.pk':'background:#fff;color:#a8195a','#home .pk svg':'background:#a8195a','#home .pk.f svg':'box-shadow:0 0 0 5px #d63f7e,0 0 0 12px #fed505','#tkb':'box-shadow:0 0 0 4px #d63f7e','.b.sel':'color:#4a0626','#btns .hi svg':'stroke:#4a0626','.kt.x b:before':'border-color:#4a0626','.wk':'background:#8f1249','.ch .b svg':'stroke:#4a0626','#btns .hi.kc2':'color:#4a0626','header':'background:#d63f7e'}
 def bunga(s,app):
     """Seluruh aturan disalin dengan warna tema bunga, supaya urutan prioritasnya tetap sama."""
     css=re.sub(r'/\*.*?\*/|@font-face\{[^}]*\}|@keyframes \w+\{(?:[^{}]*\{[^}]*\})*\}','',s[s.index('<style>')+7:s.index('</style>')],flags=re.S); out=''
