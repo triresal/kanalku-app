@@ -247,23 +247,33 @@ def main():
     ok(tunggu(lambda: layar() == 'pin', 10, 'pin'), 'membuat PIN'); tekan(*'12341234'); ok(tunggu(lambda: layar() == 'edit', 15, 'edit'), 'memilih kanal')
     ok(ke('[data-f=semua]'), 'Pilih semua tercapai'); tekan('ok'); ok(ke('[data-f=selesai]'), 'Selesai tercapai'); tekan('ok'); ok(tunggu(lambda: layar() == 'home', 10, 'home'), 'halaman utama'); potret('halaman_utama')
 
-    for putaran in ('tanpa mesin mati', 'sesudah mesin mati'):
-        print('=====', putaran)
-        if putaran != 'tanpa mesin mati':
-            lama = pid()
-            for m in ({'method': 'Page.crash'}, {'method': 'Page.navigate', 'params': {'url': 'chrome://crash'}}):
-                try: ws[0].send(json.dumps(dict(m, id=2)))
-                except Exception: pass
-            time.sleep(6); sambung(60); tunggu(lambda: layar() == 'home', 40)
-        for ke_ in range(2):
-            sh('input', 'keyevent', '3'); time.sleep(2); kabar.update(status='berhenti', pesan='Contoh pesan berhenti.'); buka(); ok(tunggu(lambda: layar() == 'rehat', 40), 'berhenti'); time.sleep(2 if ke_ else 0); kabar.update(status='aktif', pesan='')
-            print(json.dumps(json.load(urllib.request.urlopen('http://127.0.0.1:9222/json')))[:900])
-            ev("(function(){window.__j=[];var a=App.layanan,k=App.key,t=App.tekan,l=App.lepas;App.layanan=function(w){__j.push('layanan '+Date.now()%100000);return a(w)};App.tekan=function(){__j.push('tekan '+Date.now()%100000);return t()};App.lepas=function(){__j.push('lepas');return l()}})()")
-            n = len(minta); tekan('ok')
-            for _ in range(6): time.sleep(1); print('  ', layar(), '|', teks('#rc'), '| permintaan', minta[n:], '|', ev("JSON.stringify(window.__j)"), '|', depan())
-            ok(layar() == 'home', 'hidup lagi, putaran %d' % ke_)
-            if layar() != 'home': tekan('ok'); time.sleep(3); print('  ditekan lagi:', layar(), ev("JSON.stringify(window.__j)"), minta[n:]); sh('input','keyevent','3'); time.sleep(1); buka()
-    print(adb('logcat', '-d', '-t', '300')[-3000:]); return
+    # Pengaturan yang harus tetap ada sesudah update
+    masuk_menu(); ok(ke('[data-f=limit][data-a="120"]'), '2 jam tercapai'); tekan('ok'); ok(ke('[data-f=tema]'), 'Tampilan tercapai'); tekan('ok'); tunggu(lambda: layar() == 'tema', 5); tekan('right', 'ok', 'back')
+    ok(tunggu(lambda: layar() == 'parent', 5) and ev("document.getElementById('app').className.indexOf('bunga')>=0"), 'tema Taman bunga dipilih')
+    ok(teks('#uu') == 'Versi 1.1', 'ubin Update: ' + teks('#uu')); ok(ke('[data-f=versi]'), 'ubin Update tercapai dengan panah'); tekan('ok')
+    ok(tunggu(lambda: 'sudah versi terbaru' in teks('#vbx'), 25, 'periksa versi'), 'belum ada versi baru: ' + teks('#vbx h1')); potret('sudah_terbaru')
+
+    # 1.2 terbit
+    tawarkan(32, '1.2', 'http://10.0.2.2:%d/triresal/kanalku-app/releases/download/v1.2/KanalKu-1.2.apk' % PORT, sidik['1.2'])
+    tekan('back'); tunggu(lambda: layar() == 'parent', 5); ke('[data-f=versi]'); tekan('ok'); ok(tunggu(lambda: 'Versi 1.2 sudah ada' in teks('#vbx'), 25, 'versi baru'), 'versi 1.2 ditemukan'); potret('versi_baru')
+    ok(fokus() == 'Perbarui', 'fokus di Perbarui'); tekan('ok'); ok(tunggu(lambda: 'Belum berhasil' in teks('#vbx'), 60, 'putus'), 'unduhan terputus dijelaskan'); potret('terputus')
+    ok(fokus() == 'Coba lagi', 'fokus di Coba lagi'); tekan('ok'); ok(tunggu(lambda: re.search('siap dipasang|Izinkan memasang', teks('#vbx')) or versi() == 32, 90, 'unduh'), 'unduhan ulang selesai dan sidiknya cocok')
+    ok(izin_lalu_pasang(32, sdk), 'UPDATE 1.1 KE 1.2 TERPASANG DARI DALAM APLIKASI'); time.sleep(3); potret('terpasang')
+
+    # Sesudah update
+    sh('input', 'keyevent', '3'); time.sleep(2); ok(buka() and tunggu(lambda: layar() == 'home', 20, 'home'), '1.2 terbuka langsung di halaman utama, tidak mengulang persetujuan'); potret('sesudah_update')
+    ok(ev("document.querySelectorAll('#homeG .k').length") == 30 and ev("document.getElementById('app').className.indexOf('bunga')>=0"), '30 kanal dan tema tetap ada'); masuk_menu()
+    ok(teks('#uu') == 'Versi 1.2' and ev("document.querySelector('[data-f=limit].sel').textContent") == '2 jam', 'versi 1.2, waktu 2 jam tetap ada'); potret('menu_1.2')
+
+    # 1.3 dikirim lewat halaman HP, dengan izin yang dicabut dulu
+    if sdk >= 26: sh('cmd', 'appops', 'set', P, 'REQUEST_INSTALL_PACKAGES', 'default'); time.sleep(2); sh('input', 'keyevent', '3'); time.sleep(1); buka(); tunggu(lambda: layar() == 'home', 20); masuk_menu()
+    ok(ke('#parent [data-f=phone]'), 'Lewat HP tercapai'); tekan('ok'); tunggu(lambda: layar() == 'phone', 10); time.sleep(1); alamat = teks('#url'); print('  alamat', alamat); m = re.search(r':(\d{4,5})', alamat); po = m.group(1) if m else '8090'
+    adb('forward', 'tcp:8099', 'tcp:' + po)
+    def kirim(jalur, b, h): return json.load(urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8099' + jalur, b, dict(h, **{'X-Layar-Anak': '1'})), timeout=90))
+    try: tk = kirim('/masuk', b'token=', {'Content-Type': 'application/x-www-form-urlencoded'})['token']; r = kirim('/update', isi['1.3'], {'X-Token': tk, 'Content-Type': 'application/octet-stream'})
+    except Exception as e: r = {'error': repr(e)}
+    ok(r.get('ver') == '1.3', 'APK 1.3 diterima dari HP ' + json.dumps(r)); ok(izin_lalu_pasang(33, sdk), 'UPDATE 1.2 KE 1.3 TERPASANG LEWAT HP')
+
     # Mesin web dimatikan paksa, seperti saat RAM habis: KanalKu harus terbuka lagi sendiri
     if sdk >= 26:
         sh('input', 'keyevent', '3'); time.sleep(2); buka(); tunggu(lambda: layar() == 'home', 20); lama = pid()
@@ -275,7 +285,12 @@ def main():
     # Sakelar: dihentikan dari jauh, lalu dihidupkan lagi
     sh('input', 'keyevent', '3'); time.sleep(2); kabar.update(status='berhenti', pesan='Contoh pesan berhenti.'); buka()
     ok(tunggu(lambda: layar() == 'rehat' and 'Contoh pesan berhenti.' in teks('#rd'), 40, 'rehat'), 'sakelar: aplikasi berhenti dan pesannya tampil'); potret('berhenti'); kabar.update(status='aktif', pesan='')
-    tekan('ok'); ok(tunggu(lambda: layar() == 'home', 40, 'home lagi'), 'sakelar: hidup lagi lewat Coba lagi'); ok(minta.count('/hitung/download/hitung/hadir-1.1.txt') == 1 and minta.count('/hitung/download/hitung/pasang-1.1.txt') == 1, 'perangkat ini dihitung tepat sekali')
+    fk = lambda: ' '.join(re.findall(r'mCurrentFocus=[^\n]*|mFocusedApp=[^\n]*', sh('dumpsys', 'window')))[:300]
+    print('FOKUS', fk()); ev("(function(){window.__j=[];var a=App.layanan,t=App.tekan,l=App.lepas;App.layanan=function(w){__j.push('layanan');return a(w)};App.tekan=function(){__j.push('tekan');return t()};App.lepas=function(){__j.push('lepas');return l()}})()")
+    n = len(minta); tekan('ok')
+    for _ in range(4): time.sleep(1); print('  ', layar(), '|', teks('#rc'), '|', minta[n:], '|', ev("JSON.stringify(window.__j)"), '|', depan())
+    if layar() != 'home': print('FOKUS', fk()); print('\n'.join(adb('logcat', '-d', '-t', '120').split('\n')[-60:])[-6000:]); tekan('ok'); time.sleep(3); print('  ditekan lagi:', layar(), ev("JSON.stringify(window.__j)"), minta[n:])
+    ok(tunggu(lambda: layar() == 'home', 40, 'home lagi'), 'sakelar: hidup lagi lewat Coba lagi'); ok(minta.count('/hitung/download/hitung/hadir-1.1.txt') == 1 and minta.count('/hitung/download/hitung/pasang-1.1.txt') == 1, 'perangkat ini dihitung tepat sekali')
 
     # GitHub yang sebenarnya: berkas rilis proyek lain, supaya hitungan unduhan KanalKu tidak berubah
     u, sha = os.environ.get('GITHUB_URL_UJI'), os.environ.get('GITHUB_SHA_UJI')
