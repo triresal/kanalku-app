@@ -13,6 +13,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 - **Kecepatan video** 0,5x, 0,75x, dan 1x di bilah kontrol.
 - **Pesan dan versi baru.** Kabar dari KanalKu ada di menu orang tua, dan versi baru bisa diperiksa dan diunduh lewat ubin **Update**.
 - **Tambah kanal tanpa menunggu jatah.** Pencarian memakai daftar 100 kanal anak dulu. Pencarian di seluruh YouTube bisa dipakai 3 kali sehari.
+- **Sebab kanal tidak terbuka dijelaskan.** Internet putus, batas harian, dan kanal yang memang kosong punya pesan sendiri. Batas hariannya juga dinaikkan, supaya 30 kanal bisa dibuka dalam sehari.
 - **Lebih ringan.** Pemutar video disiapkan sejak halaman kanal dibuka, video di head unit ber-RAM kecil memakai kualitas yang lebih ringan, pindah kanal lebih cepat, guliran halaman utama lebih ringan, dan latar otomatis diam di perangkat dengan RAM kecil.
 - **Android 5.0 sampai 7.0 bisa dipakai lagi.** Di versi 1.0, layar "KanalKu sedang istirahat" muncul sehari setelah dipasang, karena Android lama belum mengenal sertifikat GitHub.
 - **Update dilanjutkan sendiri** setelah izin memasang diberikan, juga kalau Android menutup KanalKu saat itu.

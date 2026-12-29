@@ -18,7 +18,6 @@ import org.json.JSONObject;
     Data dari YouTube disimpan paling lama 30 hari sesuai kebijakannya. */
 public class Feed {
     private static final long HARI = 86400000L;
-    private static final String KOSONG = "{\"items\":[],\"next\":\"\"}";
     private final Core.Store s;
     private final String kunci, paket, sidik;
 
@@ -76,7 +75,8 @@ public class Feed {
     }
 
     // ---- Batas harian per perangkat, supaya satu perangkat tidak menghabiskan jatah bersama ----
-    static final int NONTON = 40, ORTU = 80;
+    // Kanal yang baru dibuka memakai 2 unit, jadi 30 kanal pilihan cukup dibuka semua dalam sehari.
+    static final int NONTON = 80, ORTU = 120;
 
     private synchronized int unit() {
         String v = s.get("unit"), h = kini() / HARI + " ";
@@ -85,7 +85,7 @@ public class Feed {
 
     protected synchronized void catatUnit() { s.put("unit", kini() / HARI + " " + (unit() + 1)); }
 
-    /** Nonton berhenti meminta di 40 unit; orang tua masih bisa mencari kanal sampai 80 unit. */
+    /** Nonton berhenti meminta di 80 unit; orang tua masih bisa mencari kanal sampai 120 unit. */
     private void jatah(int batas) throws IOException { if (unit() >= batas) throw new IOException("batas"); }
 
     private static String e(String x) throws IOException { return URLEncoder.encode(x, "UTF-8"); }
@@ -120,12 +120,19 @@ public class Feed {
                 if (!awal.equals(s.get("awal:" + id))) { buang("hal6:" + isi + ":"); s.put("awal:" + id, awal); }
             }
             return o.toString();
-        } catch (Exception e) { return lama(id, now); }
+        } catch (Exception e) { return lama(id, now, sebab(e)); }
     }
 
-    private String lama(String id, long now) {
+    /** batas = perangkat ini, kuota = jatah semua pengguna, yt = YouTube menolak, net = tidak tersambung. */
+    private static String sebab(Exception e) {
+        String m = String.valueOf(e.getMessage());
+        return m.equals("batas") ? "batas" : m.equals("403") || m.equals("429") ? "kuota" : m.matches("\\d{3}") || e instanceof JSONException ? "yt" : "net";
+    }
+
+    /** Gagal mengambil daftar: pakai yang tersimpan. Bila tidak ada, sebabnya dikirim supaya tidak disangka kanalnya kosong. */
+    private String lama(String id, long now, String sebab) {
         String v = simpanan("daftar6:" + id, now, 30 * HARI);
-        return v == null ? KOSONG : v;
+        return v == null ? "{\"items\":[],\"next\":\"\",\"gagal\":\"" + sebab + "\"}" : v;
     }
 
     private static String penanda(String id, String t) { return "api:" + id + ":" + t; }

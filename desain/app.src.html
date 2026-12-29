@@ -255,7 +255,7 @@ __SKY__
 <div class="s av" id="avideo"><div class="in"><h1>Atur video</h1><p class="sb" id="vk"></p><div class="kt2"><span class="b" data-f="avs">Tampilkan semua</span><span class="b" data-f="avmenu">Kembali</span></div></div><div class="scroll"><div id="avideoG"></div></div></div>
 <div class="s" id="over"><div class="mid"><div class="panel"><div class="krk"></div><h1 id="vt"></h1><p id="vd"></p><span class="b ye" data-f="lebih">Orang tua</span><span class="b" data-f="exit">Tutup aplikasi</span></div></div></div>
 <div class="s" id="rehat"><div class="mid"><div class="panel"><div class="krk"></div><h1>KanalKu sedang istirahat</h1><p id="rd"></p><span class="b ye" id="rc" data-f="coba">Coba lagi</span><span class="b" data-f="exit">Tutup aplikasi</span></div></div></div>
-<div class="s" id="kosong"><div class="mid"><div class="panel"><div class="krk"></div><h1>Kanal ini sedang istirahat</h1><p>Sampai jumpa lagi, ya! Sekarang waktunya bermain.</p><span class="b ye" data-f="ulangi">Coba lagi</span><span class="b" data-f="home">Pilih kanal lain</span></div></div></div>
+<div class="s" id="kosong"><div class="mid"><div class="panel"><div class="krk"></div><h1 id="kj"></h1><p id="kp"></p><span class="b ye" data-f="ulangi">Coba lagi</span><span class="b" data-f="home">Pilih kanal lain</span></div></div></div>
 <div class="s" id="pin"><div class="mid"><div class="kol"><div class="lk" id="pk" style="margin-bottom:16px"><i class="d"></i><i class="x"></i><i></i><span>Langkah 2 dari 3</span></div><h1 id="pt"></h1><p id="pd"></p><div class="dots"><u></u><u></u><u></u><u></u></div><p id="msg"></p></div><div class="pad" id="pad"></div></div></div>
 <div class="s" id="ask"><div class="mid"><div class="panel"><h1>Tutup KanalKu?</h1><p></p><span class="b ye" data-f="home">Lanjut nonton</span><span class="b" data-f="exit">Tutup</span></div></div></div>
 <div class="s" id="oops"><div class="mid"><div class="panel"><div class="krk"></div><h1 id="ot"></h1><p id="od"></p><span class="b ye" data-f="back">Pilih yang lain</span></div></div></div>
@@ -283,7 +283,7 @@ function focus(e){if(foc)foc.classList.remove('f');foc=e||null;if(cur==='lagi')k
  if(t-24<y)y=t-32;if(b+20>y+h)y=b+30-h;cls($('app'),'luncur',false);setY(g,Math.max(0,Math.min(max,Math.round(y))))}
 // Karakter sesuai tema. Hanya satu yang ada di halaman, jadi tidak membebani layar lain.
 var KR=__KR__,krk='';
-function karakter(id){var p={over:st.sleep?'tidur':'melambai',rehat:'tidur',kosong:'tidur',oops:'menunggu'}[id]||'',k=p&&id+p+(st.tema||0),e;if(k===krk)return;krk=k;[].forEach.call(document.querySelectorAll('.krk'),function(x){x.innerHTML=''});if(p){e=$(id).querySelector('.krk');e.className='krk '+p;e.innerHTML=KR[p][st.tema||0]}}
+function karakter(id){var p={over:st.sleep?'tidur':'melambai',rehat:'tidur',kosong:kgg?'menunggu':'tidur',oops:'menunggu'}[id]||'',k=p&&id+p+(st.tema||0),e;if(k===krk)return;krk=k;[].forEach.call(document.querySelectorAll('.krk'),function(x){x.innerHTML=''});if(p){e=$(id).querySelector('.krk');e.className='krk '+p;e.innerHTML=KR[p][st.tema||0]}}
 function show(id,f){if(cur)$(cur).classList.remove('on');cur=id;karakter(id);$(id).classList.add('on');cls($('app'),'pmb',id==='buka');cls($('home'),'siapH',id==='buka'&&st.setuju!==false&&st.items.length>0);cls($('app'),'sky',/^(home|buka|over|lagi|ask|oops|rehat|kosong|versi|pesan1)$/.test(id));if(foc)foc.classList.remove('f');foc=null;focus(f||els()[0])}
 // Papan huruf dan daftar hasil dipindah sendiri-sendiri dengan tombol atas dan bawah.
 function sisi(e){var g=$(cur+'G');return g&&g.contains(e)?g:e.parentNode}
@@ -457,7 +457,13 @@ function imgs(){var av=cur==='avideo',f=det&&feeds[det.id],G=$(cur+'G'),I=av?BL:
  [].forEach.call(E,function(e,i){var p=e.firstChild,g=p.querySelector('img'),on=i>=a&&i<b;if(on&&!g&&I[i])p.insertAdjacentHTML('afterbegin',img('https://i.ytimg.com/vi/'+I[i].id+'/mqdefault.jpg'));else if(!on&&g)p.removeChild(g)})}
 // Playlist unggahan tanpa Shorts.
 function wide(id){return id.indexOf('UU')===0?'UULF'+id.slice(2):id}
-function detail(x){stop();if(blocked())return;det=x;var f=feed(x.id),e=f?f.items:[];if(f&&!f.semua.length){show('kosong');return}var n=epAt;
+// Kanal yang benar-benar kosong dibedakan dari daftar yang gagal diambil.
+var kgg='';
+function kosong(g){kgg=g||'';var d=new Date(),h=g==='kuota'?8:0;d.setUTCHours(h,0,0,0);while(d<=new Date())d.setUTCDate(d.getUTCDate()+1);
+ var j=g==='batas'||g==='kuota',t=('0'+d.getHours()).slice(-2)+'.'+('0'+d.getMinutes()).slice(-2);
+ $('kj').textContent=g?'Kanal ini belum bisa dibuka':'Kanal ini sedang istirahat';
+ $('kp').textContent=j?'Batas mengambil daftar video hari ini sudah tercapai. Kanal yang pernah dibuka tetap bisa ditonton. Kanal ini bisa dicoba lagi pukul '+t+'.':g==='net'?'Periksa sambungan internet, lalu pilih Coba lagi.':g?'YouTube belum menjawab. Coba lagi sebentar lagi.':'Sampai jumpa lagi, ya! Sekarang waktunya bermain.';show('kosong')}
+function detail(x){stop();if(blocked())return;det=x;var f=feed(x.id),e=f?f.items:[];if(f&&!f.semua.length){kosong(f.gagal);return}var n=epAt;
  $('detailT').textContent=x.title;$('detailI').innerHTML=round(x,st.items.indexOf(x));
  $('detailG').innerHTML=tiles(e,0)+(e.length?'':'<p style="padding:30px 16px;font-size:28px;clear:both">'+(f?'Belum ada video untuk ditonton di kanal ini.':'Mengambil daftar video...')+'</p>')+UJUNG;
  show('detail',$('detailG').querySelectorAll('.e')[n==null?0:n]);$('kc').style.left=326+$('pa').offsetWidth+22+'px';imgs();near();siapkan()}
