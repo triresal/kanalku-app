@@ -247,6 +247,8 @@ def main():
     print('WebView', ev('navigator.userAgent')); ok(layar() == 'awal', 'layar persetujuan'); potret('persetujuan'); tekan('ok')
     ok(tunggu(lambda: layar() == 'pin', 10, 'pin'), 'membuat PIN'); tekan(*'12341234'); ok(tunggu(lambda: layar() == 'edit', 15, 'edit'), 'memilih kanal')
     ok(ke('[data-f=semua]'), 'Pilih semua tercapai'); tekan('ok'); ok(ke('[data-f=selesai]'), 'Selesai tercapai'); tekan('ok'); ok(tunggu(lambda: layar() == 'home', 10, 'home'), 'halaman utama'); potret('halaman_utama')
+    # Layar pembuka ditahan sebentar supaya sempat dipotret di mesin web lama
+    ev("(function(){var S=window.setTimeout;window.setTimeout=function(f,t){return S(f,t===2400||t===1500?9000:t)};App.mulai();window.setTimeout=S;return 1})()"); time.sleep(3); potret('pembuka'); ok(layar() == 'buka', 'layar pembuka'); tekan('ok'); ok(tunggu(lambda: layar() == 'home', 10, 'home'), 'pembuka dilewati dengan tombol'); tekan('up')
 
     # Pengaturan yang harus tetap ada sesudah update
     masuk_menu(); ok(ke('[data-f=limit][data-a="120"]'), '2 jam tercapai'); tekan('ok'); ok(ke('[data-f=tema]'), 'Tampilan tercapai'); tekan('ok'); tunggu(lambda: layar() == 'tema', 5); tekan('right', 'ok', 'back')
