@@ -6,7 +6,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
 - **Ikon dan layar pembuka baru.** Astronot melambai di tema Luar angkasa, dan anak berhijab di tema Taman bunga. Karakternya juga muncul saat waktu habis, jam tidur, dan video belum bisa diputar. Pembukanya hanya 2,4 detik, dan bisa dilewati dengan tombol apa saja.
 - **Menu orang tua baru.** Waktu nonton dan jam tidur masing-masing satu kartu, dan menu lainnya menjadi ubin berikon.
-- **Tambah waktu saat waktunya habis.** Orang tua memasukkan PIN, lalu memilih 5, 10, 15 menit, atau atur sendiri. Video tadi dilanjutkan dari menit terakhirnya. Bisa juga saat jam tidur. Kalau ditinggal semenit, layarnya terkunci lagi.
+- **Tambah waktu saat waktunya habis.** Orang tua memasukkan PIN, lalu memilih 5, 10, 15 menit, atau atur sendiri. Video tadi dilanjutkan dari menit terakhirnya. Bisa juga saat jam tidur. Kalau ditinggal semenit, layarnya terkunci lagi. Di layar itu juga ada tombol Tutup aplikasi.
 - **Halaman utama lebih lega.** Jam di kiri dengan matahari, bulan, atau bunga, KanalKu di tengah, timer dan Orang tua di kanan, semuanya setinggi sama. Tombol Orang tua menjadi ikon gembok, supaya tidak menarik perhatian anak. Bintang melompati huruf KanalKu, dan menjadi bunga di tema Taman bunga.
 - **Timer untuk anak.** Lingkaran di halaman utama makin habis, dari hijau ke kuning lalu merah, jadi anak yang belum bisa membaca juga tahu.
 - **Atur waktu sendiri.** Waktu nonton dan tambahannya per 5 menit, jam tidur per 15 menit. Pilihan jam tidur sekarang 20.00, 20.30, 21.00, dan 21.30.
