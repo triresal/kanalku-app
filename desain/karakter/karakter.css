@@ -1,0 +1,52 @@
+/* Layar pembuka dan persetujuan dengan karakter. Nama keyframes tanpa tanda hubung, karena alat/buat_aset.py hanya mengenali \w. */
+#buka .pb{position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px}#buka .pb svg{display:block}
+#awal .kar{position:absolute;left:689px;top:106px;width:462px;height:462px}#awal .kar svg{display:block;overflow:visible}
+/* Latar halaman utama diturunkan dan sedikit dipercepat, hanya selama layar pembuka. */
+#app.pmb #bg .bumi,#app.pmb #bg svg[class=""]{top:308px}#app.pmb #bg g[stroke-dasharray]{display:none}
+#app.pmb #bg .or1{animation-duration:16s;animation-delay:-1.4s}#app.pmb #bg .or2{animation-duration:22s;animation-delay:-8.8s}
+.kn *{transform-box:view-box}
+.kn g{transform-origin:0 0}
+.n-goyang{animation:n_goyang 2.4s ease-in-out infinite alternate}
+.n-lambai{animation:n_lambai 3.6s ease-in-out infinite}
+.n-tangan{animation:n_tangan 3.6s ease-in-out infinite}
+.n-matabuka{animation:n_matabuka 7.2s step-end infinite}
+.n-matasenang{animation:n_matasenang 7.2s step-end infinite}
+.n-kedip{animation:n_kedip 3.6s linear infinite}
+.n-senyum{animation:n_senyum 3.6s ease-in-out infinite}
+.n-putar{animation:n_putar 2.4s ease-in-out infinite alternate}
+.n-antena{animation:n_antena .9s ease-in-out infinite alternate}
+.n-matabuka{opacity:0}
+.lg-t{animation:lg_tekan 11.88s ease-out infinite}
+.lg-b{animation:lg_bintang 11.88s ease-in-out infinite}
+.lg-m{animation:lg_masuk 0.49s cubic-bezier(.3,1.5,.5,1) both}
+.lg-n{animation:lg_naik 0.33s ease-out both}
+.lg-u{animation:lg_muncul 0.33s cubic-bezier(.3,1.5,.5,1) 0.96s both}
+.pb-l{animation:pb_l 0.36s cubic-bezier(.3,1.5,.5,1) both}
+.pb-r{animation:pb_r 0.46s ease-out 0.1s both}
+.pb-o{animation:pb_o 40s linear infinite}
+.pb-n{animation:pb_n 0.49s cubic-bezier(.25,1.22,.45,1) 0.26s both}
+.lg-t{animation-duration:5.94s!important}
+.lg-b{animation:lg_bintang 5.94s ease-in-out 0.49s infinite both!important}
+.n-matasenang,.n-matabuka{animation-delay:-3.95s!important}
+.n-lambai,.n-tangan{animation-delay:.85s!important}
+#buka .n-lambai,#buka .n-tangan{animation-duration:3s;animation-delay:.5s!important}
+/* Animasi mati: bintang duduk di huruf terakhir, sama di kedua tema. */
+#app.diam #buka .lg-b{transform:translate(125.5px,16.6px)!important}
+@keyframes n_goyang{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes n_lambai{0%,100%{transform:rotate(-20deg)}9%{transform:rotate(24deg)}18%{transform:rotate(-22deg)}27%{transform:rotate(24deg)}36%{transform:rotate(-22deg)}45%{transform:rotate(22deg)}56%,86%{transform:rotate(4deg)}}
+@keyframes n_tangan{0%,100%{transform:rotate(12deg)}9%{transform:rotate(-14deg)}18%{transform:rotate(14deg)}27%{transform:rotate(-14deg)}36%{transform:rotate(14deg)}45%{transform:rotate(-10deg)}56%,86%{transform:rotate(0)}}
+@keyframes n_matabuka{0%{opacity:0}52%{opacity:1}96%{opacity:0}}
+@keyframes n_matasenang{0%{opacity:1}52%{opacity:0}96%{opacity:1}}
+@keyframes n_kedip{0%,62%,70%,100%{transform:scaleY(1)}66%{transform:scaleY(.08)}}
+@keyframes n_senyum{0%,40%,100%{transform:scale(1,1)}60%,82%{transform:scale(.94,.8)}}
+@keyframes n_putar{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+@keyframes n_antena{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes lg_tekan{0%,3.44%,100%{transform:none}0.39%{transform:scale(1.09,.8)}1.56%{transform:scale(.96,1.07)}2.56%{transform:scale(1.02,.98)}}
+@keyframes lg_bintang{0%{transform:translate(-124.3px,.9px) rotate(0deg)}12.5%{transform:translate(-124.3px,.9px) rotate(0deg)}14%{transform:translate(-124.3px,4.1px) rotate(0deg) scale(1.16,.8);animation-timing-function:ease-out}15.5%{transform:translate(-102.1px,-23.1px) rotate(14deg) scale(.94,1.08);animation-timing-function:ease-in}16.56%{transform:translate(-79.9px,19.6px) rotate(0deg) scale(1.16,.82);animation-timing-function:ease-out}18.06%{transform:translate(-57.5px,-7.3px) rotate(14deg) scale(.94,1.08);animation-timing-function:ease-in}19.11%{transform:translate(-35px,19.6px) rotate(0deg) scale(1.16,.82);animation-timing-function:ease-out}20.61%{transform:translate(-13.2px,-7.3px) rotate(14deg) scale(.94,1.08);animation-timing-function:ease-in}21.67%{transform:translate(8.7px,19.6px) rotate(0deg) scale(1.16,.82);animation-timing-function:ease-out}23.17%{transform:translate(26.8px,-25.3px) rotate(14deg) scale(.94,1.08);animation-timing-function:ease-in}24.22%{transform:translate(44.8px,1.6px) rotate(0deg) scale(1.16,.82);animation-timing-function:ease-out}25.72%{transform:translate(62.4px,-25.3px) rotate(14deg) scale(.94,1.08);animation-timing-function:ease-in}26.78%{transform:translate(80.1px,3.8px) rotate(0deg) scale(1.16,.82);animation-timing-function:ease-out}28.28%{transform:translate(102.8px,-33.1px) rotate(180deg) scale(.94,1.08);animation-timing-function:ease-in}29.33%{transform:translate(125.5px,19.5px) rotate(360deg) scale(1.16,.82);animation-timing-function:ease-out}30.44%{transform:translate(125.5px,16.6px) rotate(360deg) scale(.96,1.06)}31.44%{transform:translate(125.5px,16.6px) rotate(360deg)}40%{transform:translate(125.5px,16.6px) rotate(360deg)}41.39%{transform:translate(125.5px,16.6px) rotate(347deg)}43.33%{transform:translate(125.5px,16.6px) rotate(373deg)}45.28%{transform:translate(125.5px,16.6px) rotate(351deg)}47.22%{transform:translate(125.5px,16.6px) rotate(360deg)}55.5%{transform:translate(125.5px,16.6px) rotate(360deg)}55.56%{transform:translate(125.5px,16.6px) rotate(0deg)}59.17%{transform:translate(125.5px,16.6px) rotate(0deg)}60.67%{transform:translate(125.5px,19.8px) rotate(0deg) scale(1.16,.8);animation-timing-function:ease-out}62.17%{transform:translate(102.8px,-23.1px) rotate(-14deg) scale(.94,1.08);animation-timing-function:ease-in}63.22%{transform:translate(80.1px,3.8px) rotate(0deg) scale(1.16,.82);animation-timing-function:ease-out}64.72%{transform:translate(62.4px,-25.3px) rotate(-14deg) scale(.94,1.08);animation-timing-function:ease-in}65.78%{transform:translate(44.8px,1.6px) rotate(0deg) scale(1.16,.82);animation-timing-function:ease-out}67.28%{transform:translate(26.8px,-25.3px) rotate(-14deg) scale(.94,1.08);animation-timing-function:ease-in}68.33%{transform:translate(8.7px,19.6px) rotate(0deg) scale(1.16,.82);animation-timing-function:ease-out}69.83%{transform:translate(-13.2px,-7.3px) rotate(-14deg) scale(.94,1.08);animation-timing-function:ease-in}70.89%{transform:translate(-35px,19.6px) rotate(0deg) scale(1.16,.82);animation-timing-function:ease-out}72.39%{transform:translate(-57.5px,-7.3px) rotate(-14deg) scale(.94,1.08);animation-timing-function:ease-in}73.44%{transform:translate(-79.9px,19.6px) rotate(0deg) scale(1.16,.82);animation-timing-function:ease-out}74.94%{transform:translate(-102.1px,-33.1px) rotate(-180deg) scale(.94,1.08);animation-timing-function:ease-in}76%{transform:translate(-124.3px,3.8px) rotate(-360deg) scale(1.16,.82);animation-timing-function:ease-out}77.11%{transform:translate(-124.3px,.9px) rotate(-360deg) scale(.96,1.06)}78.11%{transform:translate(-124.3px,.9px) rotate(-360deg)}85.56%{transform:translate(-124.3px,.9px) rotate(-360deg)}86.94%{transform:translate(-124.3px,.9px) rotate(-373deg)}88.89%{transform:translate(-124.3px,.9px) rotate(-347deg)}90.83%{transform:translate(-124.3px,.9px) rotate(-369deg)}92.78%{transform:translate(-124.3px,.9px) rotate(-360deg)}100%{transform:translate(-124.3px,.9px) rotate(-360deg)}}
+@keyframes lg_masuk{from{transform:translateY(-120px) rotate(-14deg);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
+@keyframes lg_naik{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+@keyframes lg_muncul{from{transform:scale(0)}to{transform:none}}
+@keyframes pb_l{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes pb_r{from{transform:scale(.55);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes pb_o{to{transform:rotate(360deg)}}
+@keyframes pb_n{from{transform:translateY(348px)}to{transform:translateY(0)}}

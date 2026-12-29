@@ -49,13 +49,16 @@ def bunga(s,app):
     return s.replace('/*TEMA*/',out)
 PV=['','']
 KONTAK=re.search(r'^KONTAK=(.*)$',open('gradle.properties').read(),re.M).group(1).strip()
+T=lambda n:open('desain/karakter/'+n).read()
+KAR=dict(__BUKA0__=T('pembuka-angkasa.html'),__BUKA1__=T('pembuka-bunga.html'),__SETUJU__=T('persetujuan-astronot.html'))
 def r(s):
-    for k,v in dict(__F400__=f[400],__KONTAK__=KONTAK,__ANAK__=B('desain/gambar/anak.webp'),__NAMA__=B('desain/gambar/nama.webp'),__IKON__=IK,__F500__=f[500],__F700__=f[700],__SKY__=sky,__HERO__=hero,__HUD__=hud,__STARHP__=hpbg,__HHERO__=hhero,__CC1__=json.dumps(d['T1']['CC']),__PV0__=PV[0],__PV1__=PV[1],__MOTIF__=json.dumps(d['M']).replace('</','<\\/'),__CM__=json.dumps(CM,ensure_ascii=False),__CC__=json.dumps(d['CC'])).items(): s=s.replace(k,v)
+    for k,v in KAR.items(): s=s.replace(k,v)
+    for k,v in dict(__F400__=f[400],__KONTAK__=KONTAK,__IKON__=IK,__F500__=f[500],__F700__=f[700],__SKY__=sky,__HERO__=hero,__HUD__=hud,__STARHP__=hpbg,__HHERO__=hhero,__CC1__=json.dumps(d['T1']['CC']),__PV0__=PV[0],__PV1__=PV[1],__MOTIF__=json.dumps(d['M']).replace('</','<\\/'),__CM__=json.dumps(CM,ensure_ascii=False),__CC__=json.dumps(d['CC'])).items(): s=s.replace(k,v)
     return s
-open('app/src/main/assets/app.html','w').write(r(bunga(open('desain/app.src.html').read(),True))); open('app/src/main/assets/hp.html','w').write(r(bunga(open('desain/hp.src.html').read(),False)))
+open('app/src/main/assets/app.html','w').write(r(bunga(open('desain/app.src.html').read().replace('__KARAKTER__',T('karakter.css')),True))); open('app/src/main/assets/hp.html','w').write(r(bunga(open('desain/hp.src.html').read(),False)))
 import os
 for t,p,z in(('xhdpi/banner','desain/gambar/banner.png',(640,360)),('xxxhdpi/icon','desain/gambar/ikon.png',(192,192)),('xxxhdpi/ikon_latar','desain/gambar/adaptif.png',(432,432))):
-    os.makedirs('app/src/main/res/drawable-'+t.split('/')[0],exist_ok=True); Image.open(p).resize(z,Image.LANCZOS).save('app/src/main/res/drawable-%s.png'%t)
+    os.makedirs('app/src/main/res/drawable-'+t.split('/')[0],exist_ok=True); Image.open(p).convert('RGBA').resize(z,Image.LANCZOS).quantize(256,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE).save('app/src/main/res/drawable-%s.png'%t,optimize=True)
 
 # Gambar contoh di layar Pilih tema: dipotret dari halaman depan yang sebenarnya.
 import io
@@ -65,4 +68,4 @@ with P() as p:
     for t in(0,1):
         g=b.new_page(viewport={'width':1280,'height':720}); g.add_init_script("window.Layar={call:function(k,c){return c=='state'?JSON.stringify(%s):''}}"%json.dumps(dict(items=IT,left=-1,limit=0,bed=0,sleep=False,anim=True,tema=t)))
         g.route('**/*',lambda q:q.fulfill(body=open('app/src/main/assets/app.html').read(),content_type='text/html') if q.request.url=='https://com.layaranak.tv/' else q.abort()); g.goto('https://com.layaranak.tv/'); g.evaluate('App.start()'); g.wait_for_timeout(700); g.evaluate("document.querySelector('.f').classList.remove('f')"); im=Image.open(io.BytesIO(g.screenshot())).convert('RGB').resize((780,438),Image.LANCZOS); o=io.BytesIO(); im.save(o,'JPEG',quality=82); PV[t]=base64.b64encode(o.getvalue()).decode(); g.close()
-open('app/src/main/assets/app.html','w').write(r(bunga(open('desain/app.src.html').read(),True)))
+open('app/src/main/assets/app.html','w').write(r(bunga(open('desain/app.src.html').read().replace('__KARAKTER__',T('karakter.css')),True)))
