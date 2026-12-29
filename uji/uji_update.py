@@ -36,10 +36,12 @@ def ok(x, n):
     return x
 
 
-def potret(n):
+def potret(n, jadi=None):
     nomor[0] += 1
     f = '%s/%02d_%s.png' % (LAYAR, nomor[0], n)
-    try: sh('screencap', '-p', '/data/local/tmp/l.png'); adb('pull', '/data/local/tmp/l.png', f)
+    try:
+        if jadi: jadi.save(f)
+        else: sh('screencap', '-p', '/data/local/tmp/l.png'); adb('pull', '/data/local/tmp/l.png', f)
     except subprocess.TimeoutExpired: return
     if os.environ.get('GAMBAR') and os.path.exists(f):
         import io
@@ -241,11 +243,18 @@ def warna_awal():
     """Tema Taman bunga: dari ikon ditekan sampai pembuka, tidak boleh ada layar biru."""
     from PIL import Image
     sh('input', 'keyevent', '3'); time.sleep(2); sh('am', 'force-stop', P); time.sleep(2); C = []
-    sh('for i in 0 1 2 3 4 5 6 7; do screencap -p /data/local/tmp/w$i.png; [ $i = 0 ] && am start -n %s/.MainActivity >/dev/null; done' % P, t=120)
-    for i in range(8):
+    sh('rm -f /data/local/tmp/w*.png; i=100; while [ $i -lt 130 ]; do screencap -p /data/local/tmp/w$i.png; [ $i = 100 ] && am start -n %s/.MainActivity >/dev/null; i=$((i+1)); done' % P, t=240)
+    for i in range(100, 130):
         f = '%s/awal_%d.png' % (LAYAR, i); adb('pull', '/data/local/tmp/w%d.png' % i, f)
-        if os.path.exists(f): im = Image.open(f).convert('RGB').resize((60, 60)); C.append(sum(b > r + 40 and r < 40 and g < 60 for r, g, b in im.getdata()) / 3600.0)
-    print('  bagian biru per potret:', ['%.2f' % c for c in C]); ok(len(C) == 8 and max(C[1:]) < .3, 'warna awal pink, tanpa layar biru')
+        if os.path.exists(f): C.append(Image.open(f).convert('RGB').resize((160, 90)))
+    def jenis(im):
+        D = im.tobytes(); n = len(D) / 3.0; b = k = 0
+        for q in range(0, len(D), 3):
+            r, g, u = D[q], D[q + 1], D[q + 2]; b += u > r + 40 and r < 40 and g < 60; k += r > 180 and g < 110 and 90 < u < 180
+        return 'biru' if b / n > .5 else 'pink' if k / n > .4 else 'lain'
+    J = [jenis(c) for c in C]; print('  warna awal per potret:', ' '.join(J)); m = Image.new('RGB', (6 * 160, 5 * 90))
+    for i, c in enumerate(C): m.paste(c, ((i % 6) * 160, i // 6 * 90))
+    potret('warna_awal', m); ok('pink' in J and 'biru' not in J, 'warna awal pink, tanpa layar biru')
 
 
 def masuk_menu():
