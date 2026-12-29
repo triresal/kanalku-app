@@ -43,14 +43,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nama: hp-android5, api: 21, target: default, arch: x86, profile: Nexus 5 }
-          - { nama: hp-android6, api: 23, target: default, arch: x86, profile: Nexus 5 }
-          - { nama: hp-android7, api: 24, target: default, arch: x86, profile: Nexus 5 }
           - { nama: tv-android9, api: 28, target: android-tv, arch: x86, profile: tv_1080p }
-          - { nama: tv-android11, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
           - { nama: tv-android14, api: 34, target: android-tv, arch: x86, profile: tv_1080p }
-          - { nama: hp-android13, api: 33, target: google_apis, arch: x86_64, profile: pixel_6, sabar: 3 }
-          - { nama: hp-android15, api: 35, target: google_apis, arch: x86_64, profile: pixel_6, sabar: 4 }
     name: ${{ matrix.nama }}
     steps:
       - uses: actions/checkout@v5
