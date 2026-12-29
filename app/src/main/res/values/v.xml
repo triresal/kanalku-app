@@ -2,7 +2,13 @@
 <resources>
     <string name="app_name">KanalKu</string>
     <color name="navy">#00205e</color>
+    <color name="pink">#d63f7e</color>
+    <!-- Layar sementara bawaan Android selalu satu warna, jadi dimatikan. Warna tema dipasang oleh MainActivity. -->
     <style name="App" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
         <item name="android:windowBackground">@color/navy</item>
+        <item name="android:windowDisablePreview">true</item>
+    </style>
+    <style name="AppBunga" parent="App">
+        <item name="android:windowBackground">@color/pink</item>
     </style>
 </resources>

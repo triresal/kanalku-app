@@ -62,6 +62,10 @@ public class MainActivity extends Activity {
             getWindow().setAttributes(l);
         }
         final SharedPreferences p = getSharedPreferences("layar", MODE_PRIVATE);
+        // Layar pertama langsung sewarna tema. Mesin web yang berat baru dibuat sesudah warnanya tampil.
+        root = new FrameLayout(this);
+        warnai("1".equals(p.getString("opt:tema", "0")));
+        setContentView(root);
         store = new Core.Store() {
             public String get(String k) { return p.getString(k, null); }
             public void put(String k, String v) { p.edit().putString(k, v).apply(); }
@@ -88,6 +92,30 @@ public class MainActivity extends Activity {
         aman = new Runnable() { public void run() { p.edit().putString("mulai", "0").apply(); } };
         utas.postDelayed(aman, 60000);
         pool.execute(new Runnable() { public void run() { new Updates().bersihkan(); }});
+        final Runnable buat = new Runnable() { public void run() { utas.removeCallbacks(this); if (web == null && !isFinishing()) buatWeb(p); } };
+        root.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            public boolean onPreDraw() {
+                root.getViewTreeObserver().removeOnPreDrawListener(this);
+                utas.post(buat);
+                return true;
+            }
+        });
+        utas.postDelayed(buat, 1000);
+    }
+
+    /** Warna layar sebelum halamannya tampil: biru untuk Luar angkasa, pink untuk Taman bunga. */
+    private void warnai(boolean bunga) {
+        int w = bunga ? 0xFFD63F7E : 0xFF00205E;
+        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(w));
+        root.setBackgroundColor(w);
+        if (web != null) web.setBackgroundColor(w);
+        // Android 12 ke atas: layar ikon dari Android ikut tema mulai pembukaan berikutnya.
+        if (Build.VERSION.SDK_INT >= 31) getSplashScreen().setSplashScreenTheme(bunga ? R.style.AppBunga : R.style.App);
+    }
+
+    @android.annotation.SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
+    private void buatWeb(final SharedPreferences p) {
+        boolean bunga = core.opt("tema") == 1;
         try { web = new WebView(this); } catch (RuntimeException e) {
             android.widget.TextView t = new android.widget.TextView(this);
             t.setTextSize(24);
@@ -96,7 +124,7 @@ public class MainActivity extends Activity {
             setContentView(t);
             return;
         }
-        web.setBackgroundColor(0xFF00205E);
+        web.setBackgroundColor(bunga ? 0xFFD63F7E : 0xFF00205E);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -130,11 +158,10 @@ public class MainActivity extends Activity {
         web.setHapticFeedbackEnabled(false);
         web.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { return true; } });
         web.addJavascriptInterface(new Bridge(), "Layar");
-        root = new FrameLayout(this);
         root.addView(web);
-        setContentView(root);
         try {
             String html = new String(asset("app.html"), "UTF-8").replace("__KEY__", key);
+            if (bunga) html = html.replace("<body><div id=\"app\">", "<body style=\"background:#d63f7e\"><div id=\"app\" class=\"bunga sky\">");
             web.loadDataWithBaseURL(ORIGIN + "/", html, "text/html", "UTF-8", null);
         } catch (IOException e) { throw new RuntimeException(e); }
     }
@@ -295,7 +322,7 @@ public class MainActivity extends Activity {
             return "true";
         }
         if (cmd.equals("unduhBatal")) { Unduh u = unduh; unduh = null; if (u != null) u.batalkan(); return "true"; }
-        if (cmd.equals("opt")) { core.setOpt(a, Integer.parseInt(b)); return "true"; }
+        if (cmd.equals("opt")) { core.setOpt(a, Integer.parseInt(b)); if (a.equals("tema")) runOnUiThread(new Runnable() { public void run() { warnai(core.opt("tema") == 1); } }); return "true"; }
         if (cmd.equals("icon")) {
             final String id = a;
             String c = feed.cachedIcon(id, System.currentTimeMillis());

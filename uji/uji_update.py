@@ -237,6 +237,17 @@ def buka():
     tutup_macet(); tekan('up'); return siap  # sesudah layar disentuh, Android menelan satu tombol panah pertama
 
 
+def warna_awal():
+    """Tema Taman bunga: dari ikon ditekan sampai pembuka, tidak boleh ada layar biru."""
+    from PIL import Image
+    sh('input', 'keyevent', '3'); time.sleep(2); sh('am', 'force-stop', P); time.sleep(2); C = []
+    sh('for i in 0 1 2 3 4 5 6 7; do screencap -p /data/local/tmp/w$i.png; [ $i = 0 ] && am start -n %s/.MainActivity >/dev/null; done' % P, t=120)
+    for i in range(8):
+        f = '%s/awal_%d.png' % (LAYAR, i); adb('pull', '/data/local/tmp/w%d.png' % i, f)
+        if os.path.exists(f): im = Image.open(f).convert('RGB').resize((60, 60)); C.append(sum(b > r + 40 and r < 40 and g < 60 for r, g, b in im.getdata()) / 3600.0)
+    print('  bagian biru per potret:', ['%.2f' % c for c in C]); ok(len(C) == 8 and max(C[1:]) < .3, 'warna awal pink, tanpa layar biru')
+
+
 def masuk_menu():
     ok(ke('#home .pk'), 'tombol Orang tua tercapai dengan panah'); tekan('ok'); tunggu(lambda: layar() == 'pin', 10, 'PIN'); tekan(*'1234')
     return ok(tunggu(lambda: layar() == 'parent', 15, 'menu'), 'menu orang tua terbuka dengan PIN 1234')
@@ -262,6 +273,8 @@ def main():
     # Pengaturan yang harus tetap ada sesudah update
     masuk_menu(); ok(ke('[data-f=limit][data-a="120"]'), '2 jam tercapai'); tekan('ok'); ok(ke('[data-f=tema]'), 'Tampilan tercapai'); tekan('ok'); tunggu(lambda: layar() == 'tema', 5); tekan('right', 'ok', 'back')
     ok(tunggu(lambda: layar() == 'parent', 5) and ev("document.getElementById('app').className.indexOf('bunga')>=0"), 'tema Taman bunga dipilih')
+    warna_awal()
+    ok(buka(), 'aplikasi terbuka lagi'); masuk_menu()
     ok(teks('#uu') == 'Versi 1.1', 'ubin Update: ' + teks('#uu')); ok(ke('[data-f=versi]'), 'ubin Update tercapai dengan panah'); tekan('ok')
     ok(tunggu(lambda: 'sudah versi terbaru' in teks('#vbx'), 25, 'periksa versi'), 'belum ada versi baru: ' + teks('#vbx h1')); potret('sudah_terbaru')
 

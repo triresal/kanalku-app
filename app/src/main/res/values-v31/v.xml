@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12 ke atas selalu menampilkan ikon saat aplikasi dibuka. Warnanya mengikuti tema. -->
+    <style name="App" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/navy</item>
+        <item name="android:windowSplashScreenBackground">@color/navy</item>
+    </style>
+    <style name="AppBunga" parent="App">
+        <item name="android:windowBackground">@color/pink</item>
+        <item name="android:windowSplashScreenBackground">@color/pink</item>
+    </style>
+</resources>

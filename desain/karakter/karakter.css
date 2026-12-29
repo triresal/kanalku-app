@@ -5,7 +5,7 @@
 #app.pmb #bg .bumi,#app.pmb #bg svg[class=""]{top:308px}#app.pmb #bg g[stroke-dasharray]{display:none}
 #app.baru #bg .bumi,#app.baru #bg svg[class=""]{transition:top .7s ease-out}
 /* Halaman utama sudah digambar di balik layar pembuka, supaya pergantiannya mulus. */
-#home.siapH{display:block;opacity:.01;pointer-events:none}#home.siapH *{animation:none!important}
+#home.siapH{display:block;opacity:.001;pointer-events:none}#home.siapH *{animation:none!important}
 .kn *{transform-box:view-box}
 .kn g{transform-origin:0 0}
 .n-goyang{animation:n_goyang 2.4s ease-in-out infinite alternate}
