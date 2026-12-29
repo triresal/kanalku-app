@@ -3,7 +3,9 @@
 #awal .kar{position:absolute;left:689px;top:106px;width:462px;height:462px}#awal .kar svg{display:block;overflow:visible}
 /* Latar halaman utama diturunkan dan sedikit dipercepat, hanya selama layar pembuka. */
 #app.pmb #bg .bumi,#app.pmb #bg svg[class=""]{top:308px}#app.pmb #bg g[stroke-dasharray]{display:none}
-#app.pmb #bg .or1{animation-duration:16s;animation-delay:-1.4s}#app.pmb #bg .or2{animation-duration:22s;animation-delay:-8.8s}
+#app.baru #bg .bumi,#app.baru #bg svg[class=""]{transition:top .7s ease-out}
+/* Halaman utama sudah digambar di balik layar pembuka, supaya pergantiannya mulus. */
+#home.siapH{display:block;opacity:.01;pointer-events:none}#home.siapH *{animation:none!important}
 .kn *{transform-box:view-box}
 .kn g{transform-origin:0 0}
 .n-goyang{animation:n_goyang 2.4s ease-in-out infinite alternate}

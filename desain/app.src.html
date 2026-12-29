@@ -16,8 +16,8 @@ html,body{height:100%;overflow:hidden;background:#00205e;-webkit-user-select:non
 #bg svg,.hero svg,#hud svg{display:block}
 .kedip{animation:kedip 3.6s ease-in-out infinite alternate}
 .bumi{animation:putar 260s linear infinite;transform-origin:640px 1290px}
-.or1{animation:lintas 38s linear -20s infinite;transform-origin:640px 1290px}
-.or2{animation:lintas 54s linear -30s infinite reverse;transform-origin:640px 1290px}
+.or1{animation:lintas 38s linear -7.6s infinite;transform-origin:640px 1290px}
+.or2{animation:lintas 54s linear -21.6s infinite reverse;transform-origin:640px 1290px}
 .apung{animation:apung 7s ease-in-out infinite alternate}
 .jatuh{animation:jatuh 11s ease-in infinite;opacity:0}
 .putar{animation:putar 9s linear infinite}
@@ -284,7 +284,7 @@ function focus(e){if(foc)foc.classList.remove('f');foc=e||null;if(cur==='lagi')k
 // Karakter sesuai tema. Hanya satu yang ada di halaman, jadi tidak membebani layar lain.
 var KR=__KR__,krk='';
 function karakter(id){var p={over:st.sleep?'tidur':'melambai',rehat:'tidur',kosong:'tidur',oops:'menunggu'}[id]||'',k=p&&id+p+(st.tema||0),e;if(k===krk)return;krk=k;[].forEach.call(document.querySelectorAll('.krk'),function(x){x.innerHTML=''});if(p){e=$(id).querySelector('.krk');e.className='krk '+p;e.innerHTML=KR[p][st.tema||0]}}
-function show(id,f){if(cur)$(cur).classList.remove('on');cur=id;karakter(id);$(id).classList.add('on');cls($('app'),'pmb',id==='buka');cls($('app'),'sky',/^(home|buka|over|lagi|ask|oops|rehat|kosong|versi|pesan1)$/.test(id));if(foc)foc.classList.remove('f');foc=null;focus(f||els()[0])}
+function show(id,f){if(cur)$(cur).classList.remove('on');cur=id;karakter(id);$(id).classList.add('on');cls($('app'),'pmb',id==='buka');cls($('home'),'siapH',id==='buka'&&st.setuju!==false&&st.items.length>0);cls($('app'),'sky',/^(home|buka|over|lagi|ask|oops|rehat|kosong|versi|pesan1)$/.test(id));if(foc)foc.classList.remove('f');foc=null;focus(f||els()[0])}
 // Papan huruf dan daftar hasil dipindah sendiri-sendiri dengan tombol atas dan bawah.
 function sisi(e){var g=$(cur+'G');return g&&g.contains(e)?g:e.parentNode}
 function move(d){var L=els();if(!foc||L.indexOf(foc)<0){focus(L[0]);return}
@@ -304,7 +304,11 @@ function pict(x){if(x.type==='video')return'https://i.ytimg.com/vi/'+x.id+'/mqde
 function round(x,i){var u=pict(x);return'<svg viewBox="0 0 200 200">'+M[motif(x,i)]+'</svg>'+(u?img(u):'')}
 function gotIcon(id,u){if(!u)return;icons[id]=u;st.items.forEach(function(x,i){if(x.id!==id)return;var e=$('homeG').querySelector('[data-i="'+i+'"] .ic');if(e&&!e.querySelector('img'))e.insertAdjacentHTML('beforeend',img(u))});if(cur==='edit')(st.semua||[]).forEach(function(x,i){if(x.id!==id)return;var e=$('editG').querySelector('[data-i="'+i+'"] .ic');if(e&&!e.querySelector('img'))e.insertAdjacentHTML('beforeend',img(u))});
  if(det&&det.id===id&&!$('detailI').querySelector('img'))$('detailI').insertAdjacentHTML('beforeend',img(u))}
-function draw(){$('homeG').innerHTML=st.items.map(function(x,i){return'<div class="k" data-f="item" data-i="'+i+'"><div class="ic" style="background:'+CC[i%CC.length]+'">'+round(x,i)+'</div><b>'+esc(x.title)+'</b></div>'}).join('')+'<div style="clear:both"></div>'}
+// Hanya ubin yang berubah yang dibuat ulang, supaya halaman utama tidak tersendat saat dibuka.
+var dulu=[];
+function draw(){var G=$('homeG'),B=st.items.map(function(x,i){return'<div class="k" data-f="item" data-i="'+i+'"><div class="ic" style="background:'+CC[i%CC.length]+'">'+round(x,i)+'</div><b>'+esc(x.title)+'</b></div>'}),K=G.children,i,t;
+ if(dulu.length!==B.length||K.length!==B.length+1)G.innerHTML=B.join('')+'<div style="clear:both"></div>';else for(i=0;i<B.length;i++)if(B[i]!==dulu[i]||B[i].indexOf('<img')>0&&!K[i].querySelector('img')){t=document.createElement('div');t.innerHTML=B[i];G.replaceChild(t.firstChild,K[i])}
+ dulu=B}
 // ---- Sakelar jarak jauh: pemilik aplikasi bisa mengistirahatkan KanalKu di semua perangkat ----
 var cobaT=0;
 function cekL(m){clearTimeout(cobaT);call('cek',m===1?1:'')}
@@ -367,7 +371,7 @@ function waktu(){var d=new Date(),m=d.getMinutes(),t=d.getHours()+'.'+(m<10?'0':
 function sisa(){var e=$('left'),t=st.total||st.limit*60,p=t?Math.max(0,Math.min(1,st.left/t)):1,w=p>.5?'#238400':p>.2?'#ffb700':'#f0002e',a=p*2*Math.PI,x=30+24.2*Math.sin(a),y=30-24.2*Math.cos(a);if(st.left<0){e.innerHTML='';return}
  e.innerHTML='<svg viewBox="0 0 60 60" data-p="'+Math.round(p*100)+'" data-w="'+w+'"><circle cx="30" cy="30" r="30" fill="#fff"/><circle cx="30" cy="30" r="24.2" fill="'+(p>.995?w:'#dfe6f2')+'"/>'+(p>0&&p<=.995?'<path d="M30 30V5.8A24.2 24.2 0 '+(p>.5?1:0)+' 1 '+x.toFixed(2)+' '+y.toFixed(2)+'Z" fill="'+w+'"/>':'')+'<circle cx="30" cy="30" r="4.200" fill="#fff"/></svg>Sisa '+mins(st.left)}
 var bukaT=0;
-function mulai(){load();cekL();draw();waktu();show('buka');bukaT=setTimeout(masuk,st.anim?2400:1500)}
+function mulai(){load();cekL();sisa();draw();titik();waktu();show('buka');bukaT=setTimeout(masuk,st.anim?2400:1500)}
 function masuk(){clearTimeout(bukaT);if(cur!=='buka')return;load();if(st.tunggu){pinNow='';teruskan();return}cls($('app'),'baru',true);home();setTimeout(function(){cls($('app'),'baru',false)},2600);setTimeout(function(){yt(function(){})},3000)}
 setInterval(waktu,5000);
 function pick(i){at0=i;kecK='';var x=st.items[i];if(x.type==='video')play(x,null,0,'home');else{epAt=null;setY($('detailG'),0);detail(x)}}
