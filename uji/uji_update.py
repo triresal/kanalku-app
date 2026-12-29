@@ -223,10 +223,18 @@ def izin_lalu_pasang(kode, sdk):
     l = pasang(kode); print('  langkah:', l); return versi() == kode
 
 
+def tutup_macet():
+    """Emulator yang lambat menampilkan kotak "isn't responding" milik aplikasi lain di atas KanalKu."""
+    for _ in range(6):
+        if 'Application Not Responding' not in sh('dumpsys', 'window', 'windows'): return
+        n = next((x for x in simpul() if re.fullmatch('Close app|Tutup aplikasi|Wait', x['t'], re.I)), None); print('  kotak macet milik aplikasi lain ditutup')
+        sentuh(n) if n else sh('input', 'keyevent', '66'); time.sleep(4)
+
+
 def buka():
     sh('am', 'start', '-n', P + '/.MainActivity')
     siap = sambung(90) and tunggu(lambda: layar() not in (None, '', 'buka'), 40, 'aplikasi terbuka')
-    tekan('up'); return siap  # sesudah layar disentuh, Android menelan satu tombol panah pertama
+    tutup_macet(); tekan('up'); return siap  # sesudah layar disentuh, Android menelan satu tombol panah pertama
 
 
 def masuk_menu():
@@ -243,6 +251,7 @@ def main():
     adb('uninstall', P); print(adb('install', DIR + '/KanalKu-1.1.apk', t=240)); ok(versi() == 31, '1.1 terpasang')
 
     # Pertama dibuka
+    if sdk >= 35: time.sleep(60)  # tunggu emulator selesai menyiapkan diri
     if not ok(buka(), 'aplikasi terbuka'): potret('tidak_terbuka'); print(adb('logcat', '-d', '-t', '300')[-6000:]); return
     print('WebView', ev('navigator.userAgent')); ok(layar() == 'awal', 'layar persetujuan'); potret('persetujuan'); tekan('ok')
     ok(tunggu(lambda: layar() == 'pin', 10, 'pin'), 'membuat PIN'); tekan(*'12341234'); ok(tunggu(lambda: layar() == 'edit', 15, 'edit'), 'memilih kanal')
