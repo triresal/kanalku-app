@@ -272,7 +272,7 @@ function call(c,a,b){return Layar.call(K,c,a==null?'':String(a),b==null?'':Strin
 function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML.replace(/"/g,'&quot;')}
 function cls(e,c,on){e.classList[on?'add':'remove'](c)}
 var TT={};
-function load(){st=JSON.parse(call('state'));st.semua=st.items||[];st.items=st.semua.filter(function(x){return!x.sembunyi});TT={};(st.blokir||[]).forEach(function(v){TT[v]=1});cls($('app'),'diam',!st.anim);cls($('app'),'bunga',st.tema===1);document.body.style.background=st.tema===1?'#a8195a':'';CC=CS[st.tema||0]}
+function load(){st=JSON.parse(call('state'));st.semua=st.items||[];st.items=st.semua.filter(function(x){return!x.sembunyi});TT={};(st.blokir||[]).forEach(function(v){TT[v]=1});cls($('app'),'diam',!st.anim);cls($('app'),'bunga',st.tema===1);document.body.style.background=st.tema===1?'#d63f7e':'';CC=CS[st.tema||0]}
 function fit(){var w=innerWidth,h=innerHeight;if(!w||!h)return;zoom=Math.min(w/1280,h/720);var a=$('app').style,W=w/zoom,H=h/zoom,z=Math.max(W/1280,H/720);
  /* Di layar lebar, latar diturunkan supaya roket dan satelit tetap lewat di bawah tulisan. */ cls($('app'),'hp',h<520);a.width=W+'px';a.height=H+'px';a.transform=a.webkitTransform='scale('+zoom+')';$('bg').style.transform='translate('+(W-1280)/2+'px,'+(H-720+(H<721?420*(z-1):0))+'px) scale('+z+')'}
 function els(){return [].slice.call($(cur).querySelectorAll('[data-f]')).filter(function(e){return e.offsetWidth})}
