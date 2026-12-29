@@ -50,7 +50,7 @@ def bunga(s,app):
 PV=['','']
 KONTAK=re.search(r'^KONTAK=(.*)$',open('gradle.properties').read(),re.M).group(1).strip()
 T=lambda n:open('desain/karakter/'+n).read()
-KAR=dict(__BUKA0__=T('pembuka-angkasa.html'),__BUKA1__=T('pembuka-bunga.html'),__SETUJU__=T('persetujuan-astronot.html'))
+KAR=dict(__KR__=json.dumps({k:[T(k+'-astronot.svg').strip(),T(k+'-hijab.svg').strip()] for k in('melambai','menunggu','tidur')}).replace('</','<\\/'),__BUKA0__=T('pembuka-angkasa.html'),__BUKA1__=T('pembuka-bunga.html'),__SETUJU__=T('persetujuan-astronot.html'))
 def r(s):
     for k,v in KAR.items(): s=s.replace(k,v)
     for k,v in dict(__F400__=f[400],__KONTAK__=KONTAK,__IKON__=IK,__F500__=f[500],__F700__=f[700],__SKY__=sky,__HERO__=hero,__HUD__=hud,__STARHP__=hpbg,__HHERO__=hhero,__CC1__=json.dumps(d['T1']['CC']),__PV0__=PV[0],__PV1__=PV[1],__MOTIF__=json.dumps(d['M']).replace('</','<\\/'),__CM__=json.dumps(CM,ensure_ascii=False),__CC__=json.dumps(d['CC'])).items(): s=s.replace(k,v)
