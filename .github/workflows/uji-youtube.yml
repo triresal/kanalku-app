@@ -1,0 +1,19 @@
+name: Uji pemutar YouTube
+
+# Mengukur berapa lama video mulai diputar dan sebesar apa videonya, di prosesor yang diperlambat. Dijalankan dari tab Actions.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  youtube:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r alat/requirements.txt && playwright install --with-deps chromium
+      - run: python3 uji/uji_youtube.py

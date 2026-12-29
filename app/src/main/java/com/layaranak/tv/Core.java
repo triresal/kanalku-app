@@ -187,6 +187,7 @@ public class Core {
     /** Tanpa pilihan orang tua, latar hanya bergerak di perangkat yang kuat. */
     private boolean lemah;
     public synchronized void setLemah(boolean x) { lemah = x; }
+    public synchronized boolean lemah() { return lemah; }
     public synchronized boolean anim() { return s.get("anim") == null ? !lemah : !"0".equals(s.get("anim")); }
     public synchronized void setAnim(boolean on) { s.put("anim", on ? "1" : "0"); }
 

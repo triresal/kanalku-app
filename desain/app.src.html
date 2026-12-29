@@ -473,7 +473,7 @@ function wide(id){return id.indexOf('UU')===0?'UULF'+id.slice(2):id}
 function detail(x){stop();if(blocked())return;det=x;var f=feed(x.id),e=f?f.items:[];if(f&&!f.semua.length){show('kosong');return}var n=epAt;
  $('detailT').textContent=x.title;$('detailI').innerHTML=round(x,st.items.indexOf(x));
  $('detailG').innerHTML=tiles(e,0)+(e.length?'':'<p style="padding:30px 16px;font-size:28px;clear:both">'+(f?'Belum ada video untuk ditonton di kanal ini.':'Mengambil daftar video...')+'</p>')+UJUNG;
- show('detail',$('detailG').querySelectorAll('.e')[n==null?0:n]);$('kc').style.left=326+$('pa').offsetWidth+22+'px';imgs();near()}
+ show('detail',$('detailG').querySelectorAll('.e')[n==null?0:n]);$('kc').style.left=326+$('pa').offsetWidth+22+'px';imgs();near();siapkan()}
 // Urutan baru setiap kali ditekan, dari video yang sudah dimuat.
 function acak(){var x=det,f=feeds[x.id],E=f?f.items:[],P=E.map(function(v,i){return i}),l=call('last',x.id).split(' ')[0],i,j,t;if(!E.length)return;
  for(i=P.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=P[i];P[i]=P[j];P[j]=t}if(P.length>1&&E[P[0]].id===l)P.push(P.shift());P=P.slice(0,200);
@@ -572,14 +572,18 @@ function play(x,eps,n,where){if(blocked())return;var off=eps?Math.max(0,n-20):0,
  var me=item,at=0,m=call('last',x.id).split(' ');if(m[1]&&+m[1]>20&&m[0]===(ids?ids[n]:x.id))at=+m[1];
  clearInterval(ticker);ticker=setInterval(tick,1000);
  yt(function(){if(cur!=='play'||item!==me)return;
-  if(pl){if(ids&&plSiap&&plCC===!!st.cc){cls($('play'),'tunggu',true);setTimeout(function(){cls($('play'),'tunggu',false)},700);size();bunyi();try{pl.loadPlaylist(ids,n,at);return}catch(e){}}buang()}muat(ids?n:0,at)})}
-var plSiap=false,kecK='';
-function muat(n,at){var me=item,ids=me.ids;plSiap=false;plCC=!!st.cc;$('cv').innerHTML='<div id="yt"></div>';
+  if(pl){if(ids&&!plSiap&&hangat&&plCC===!!st.cc){antre=[n,at];size();return}if(ids&&plSiap&&plCC===!!st.cc){cls($('play'),'tunggu',true);setTimeout(function(){cls($('play'),'tunggu',false)},700);size();bunyi();try{pl.loadPlaylist(ids,n,at);return}catch(e){}}buang()}muat(ids?n:0,at)})}
+// Memuat pemutar YouTube paling lama di perangkat lemah, jadi dimulai sejak halaman kanal dibuka, tanpa memutar apa pun.
+// antre = video yang sudah dipilih selagi pemutarnya masih dimuat.
+var plSiap=false,kecK='',hangat=false,antre=null,siapT=0;
+function siapkan(){clearTimeout(siapT);siapT=setTimeout(function(){var f=det&&feeds[det.id],v=f&&f.items[0];if(cur!=='detail'||pl||!v)return;
+ yt(function(){if(cur==='detail'&&!pl)muat(0,0,{id:v.id})})},700)}
+function muat(n,at,awal){var me=awal||item,ids=me.ids;hangat=!!awal;antre=null;plSiap=false;plCC=!!st.cc;$('cv').innerHTML='<div id="yt"></div>';
   var v={autoplay:1,controls:0,disablekb:1,fs:0,rel:0,playsinline:1,iv_load_policy:3,hl:'id',origin:location.origin,widget_referrer:location.origin};
   if(!ids&&me.list){v.listType='playlist';v.list=wide(me.id);if(n)v.index=n+1;if(at)v.start=at}
-  if(!me.list&&at)v.start=at;
+  if(!me.list&&at)v.start=at;if(awal)v.autoplay=0;
   // Mode privasi YouTube: tontonan anak tidak dipakai untuk rekomendasi atau iklan yang dipersonalisasi.
-  var o={host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:v,events:{onReady:function(e){plSiap=true;if(cur!=='play'||item!==me){if(cur!=='play')return;ids=item.ids}bunyi();if(ids)e.target.loadPlaylist(ids,n,at);else e.target.playVideo()},onStateChange:state,onError:fail,onApiChange:function(){if(st.cc)caption()}}};
+  var o={host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:v,events:{onReady:function(e){if(pl&&e.target!==pl)return;plSiap=true;if(antre){n=antre[0];at=antre[1];antre=null}if(cur!=='play'||item!==me){if(cur!=='play')return;ids=item.ids}bunyi();if(ids)e.target.loadPlaylist(ids,n,at);else e.target.playVideo()},onStateChange:state,onError:fail,onApiChange:function(){if(st.cc)caption()}}};
   if(st.cc){v.cc_load_policy=1;v.cc_lang_pref='id'}
   if(!me.list)o.videoId=me.id;pl=new YT.Player('yt',o);size()}
 // YouTube baru menuruti pilihan subtitle saat pemutar dimuat, jadi pemutarnya dibuat ulang di menit yang sama.
@@ -589,7 +593,7 @@ function save(){if(!seenPlay)return;try{var d=pl.getDuration(),t=pl.getCurrentTi
 function done(){if(item.ids&&pl)try{var i=pl.getPlaylistIndex();if(i>=0&&seenPlay)epAt=item.peta?null:item.off+i}catch(e){}back()}
 function stop(){clearTimeout(ulangT);clearInterval(ticker);clearInterval(uiT);clearTimeout(hudT);clearTimeout(toT);seenPlay=false;if(pl){if(plSiap&&pl.stopVideo)try{pl.stopVideo();return}catch(e){}buang()}}
 // Pemutar tetap ada di antara kanal supaya video berikutnya cepat terbuka, dan dibuang bila bermasalah.
-function buang(){if(pl){try{pl.destroy()}catch(e){}pl=null}plSiap=false;$('cv').innerHTML=''}
+function buang(){if(pl){try{pl.destroy()}catch(e){}pl=null}plSiap=false;antre=null;$('cv').innerHTML=''}
 function oops(t,d){stop();buang();$('ot').textContent=t;$('od').textContent=d;show('oops')}
 function state(e){if(cur!=='play')return;ps=e.data;if(ps===1||ps===3)cls($('play'),'tunggu',false);if(e.data===1){$('wait').style.display='none';errs=0;seenPlay=true;try{var nv=pl.getVideoData().video_id;if(nv!==vid){vid=nv;bunyi();laju();captions();size()}}catch(x){}if(want===1)want=0;if(want!==2&&open())hud(2500)}
  if(e.data===2){if(want===2)want=0;if(want!==1)hud(0)}
@@ -597,6 +601,7 @@ function state(e){if(cur!=='play')return;ps=e.data;if(ps===1||ps===3)cls($('play
 function fail(){if(cur!=='play')return;if(item.list&&++errs<6){try{pl.nextVideo()}catch(e){}return}
  oops('Video ini tidak bisa diputar','Mungkin sudah dihapus atau hanya bisa ditonton di YouTube.')}
 function tick(){if(cur!=='play')return;var s=-1;try{s=pl.getPlayerState()}catch(e){}
+ if(antre&&Date.now()-startT>12000){var A=antre;buang();startT=Date.now();muat(A[0],A[1]);return}
  if(!seenPlay&&Date.now()-startT>25000){oops('Video belum bisa diputar','Periksa internet TV, lalu coba lagi.');return}
  if(s===1&&++acc>=5){acc=0;save();if(+call('tick',5)===0){blocked();return}}
 }
@@ -626,7 +631,9 @@ function caption(){if(!pl||!pl.setOption)return;try{if(!st.cc){pl.setOption('cap
   pl.loadModule('captions');var l=subs();var t=l.filter(function(x){return/^(id|in)\b/.test(x.languageCode)})[0]||l[0]||{languageCode:'id'};pl.setOption('captions','track',{languageCode:t.languageCode})}catch(e){}}
 function captions(){ccT=Date.now();caption();setTimeout(caption,900);setTimeout(caption,2500)}
 // Pemutar dibuat sebesar titik layar yang sebenarnya, walau halamannya diperkecil atau diperbesar.
-function size(){var c=$('cv'),f=c.querySelector('iframe');if(!f)return;f.style.width=c.offsetWidth*zoom+'px';f.style.height=c.offsetHeight*zoom+'px';f.style.transform=f.style.webkitTransform='scale('+1/zoom+')'}
+// YouTube memilih kualitas dari ukuran pemutar. Di head unit lemah (layar kecil, RAM kecil) pemutarnya selebar 640 titik lalu dibesarkan, supaya videonya ringan.
+function kecilkan(w){var p=window.devicePixelRatio||1;return st.lemah&&Math.max(innerWidth,innerHeight)*p<=1100&&w*p>640?640/(w*p):1}
+function size(){var c=$('cv'),f=c.querySelector('iframe'),z;if(!f)return;z=zoom*kecilkan(innerWidth);f.style.width=c.offsetWidth*z+'px';f.style.height=c.offsetHeight*z+'px';f.style.transform=f.style.webkitTransform='scale('+1/z+')'}
 // Sekali tekan langsung menyala atau mati. Pemutar dimuat ulang sebentar supaya YouTube menurutinya.
 function choose(){st.cc=st.cc?0:1;ccM=Date.now()+3000;call('opt','cc',st.cc);sel='cc';hud(paused()?0:4000);clearTimeout(ulangT);ulangT=setTimeout(ulang,700)}
 // ---- Volume di dalam aplikasi ini saja. Bisu tidak disimpan, supaya tidak membingungkan saat dibuka lagi. ----
