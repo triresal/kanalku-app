@@ -43,7 +43,7 @@ Anak suka menonton video, tetapi tidak semua yang muncul berikutnya cocok untuk 
 
 Butuh Android 5.0 atau lebih baru, internet, dan Android System WebView versi terbaru.
 
-1. Unduh APK terbaru dari halaman [Releases](../../releases).
+1. Unduh APK terbaru dari halaman [Releases](https://github.com/triresal/kanalku-app/releases/latest).
 2. Buka filenya, lalu izinkan pemasangan dari sumber tersebut bila diminta.
 3. Buka KanalKu, setujui ketentuannya, buat PIN, lalu pilih kanal.
 
