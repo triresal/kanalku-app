@@ -2,7 +2,9 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
-## 1.1 - sedang diuji
+## 1.1 - 2026-12-30
+
+**Sudah memakai versi 1.0? Pasang 1.1 langsung di atasnya, jangan hapus versi lama.** PIN, kanal, dan pengaturan tetap tersimpan. Sesudah ini, versi baru bisa dipasang dari **Orang tua → Update**.
 
 - **Ikon dan layar pembuka baru.** Astronot melambai di tema Luar angkasa, dan anak berhijab di tema Taman bunga. Karakternya juga muncul saat waktu habis, jam tidur, dan video belum bisa diputar. Layar awalnya langsung sewarna tema. Pembukanya hanya 2,4 detik, dan bisa dilewati dengan tombol apa saja.
 - **Menu orang tua baru.** Waktu nonton dan jam tidur masing-masing satu kartu, dan menu lainnya menjadi ubin berikon.

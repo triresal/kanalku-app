@@ -16,23 +16,28 @@ Anak suka menonton video, tetapi tidak semua yang muncul berikutnya cocok untuk 
 - **Video untuk anak didahulukan.** Semua video dari kanal yang dipilih tampil, kecuali Shorts dan video khusus dewasa. Yang ditandai YouTube "dibuat untuk anak" ditaruh lebih dulu.
 - **Blokir video dengan sekali tahan.** Tahan videonya sekitar satu detik dengan jari atau tombol OK di remote. Video itu hilang dari halaman kanal, Putar acak, dan Cari. Mengembalikannya lewat **Orang tua → Atur video**, jadi tetap butuh PIN.
 - **Label kanal.** Saat menambah kanal, KanalKu memberi tahu apakah YouTube menandainya untuk anak. Label ini membantu, tetapi tidak menggantikan pengawasan orang tua.
-- **Batasi waktu nonton.** Atur lama menonton per hari dan jam tidur. Saat waktunya habis, layar menutup sendiri.
+- **Batasi waktu nonton.** Atur lama menonton per hari dan jam tidur, termasuk waktu pilihan sendiri. Saat waktunya habis, layar menutup sendiri.
+- **Tambah waktu dengan PIN.** Tambah 5, 10, 15 menit, atau atur sendiri. Video tadi lanjut dari menit terakhirnya.
+- **Update dari dalam aplikasi.** Pesan dan versi baru ada di menu orang tua.
 - **Kunci dengan PIN.** Anak tidak bisa mengubah kanal dan pengaturan.
 - **Tanpa akun dan tanpa iklan dari KanalKu.** Video diputar oleh pemutar YouTube, jadi iklan dari YouTube masih mungkin muncul.
 
 ## Untuk anak
 
-- **Mudah dengan remote.** Gambarnya besar, tulisannya sedikit, dan bisa disentuh di HP.
+- **Mudah dengan remote.** Gambarnya besar, tulisannya sedikit, dan bisa juga dengan sentuhan atau mouse.
+- **Timer bergambar.** Lingkaran di halaman utama makin habis, dari hijau ke kuning lalu merah, jadi anak yang belum bisa membaca juga tahu.
 - **Putar acak.** Urutannya baru setiap kali ditekan.
 - **Cari di dalam kanal.** Pencarian hanya di kanal yang sedang dibuka.
-- **Volume dan subtitle** langsung di bilah kontrol, tanpa menutupi video.
-- **Dua tema.** Luar angkasa dan taman bunga.
+- **Volume, subtitle, dan kecepatan** 0,5x sampai 1x langsung di bilah kontrol, tanpa menutupi video.
+- **Dua tema dengan karakternya sendiri.** Astronot di Luar angkasa, dan anak berhijab di Taman bunga.
 
-| Persetujuan orang tua | Pilih kanal |
+| Layar pembuka | Tema Taman bunga |
 | --- | --- |
-| ![Persetujuan orang tua](docs/persetujuan.jpg) | ![Pilih kanal](docs/pilih-kanal.jpg) |
-| **Menu orang tua** | **Tema taman bunga** |
-| ![Menu orang tua](docs/menu.jpg) | ![Tema taman bunga](docs/utama-bunga.jpg) |
+| ![Layar pembuka](docs/pembuka.jpg) | ![Tema Taman bunga](docs/utama-bunga.jpg) |
+| **Menu orang tua** | **Tambah waktu** |
+| ![Menu orang tua](docs/menu.jpg) | ![Tambah waktu](docs/tambah-waktu.jpg) |
+| **Jam tidur** | **Pilih kanal** |
+| ![Jam tidur](docs/jam-tidur.jpg) | ![Pilih kanal](docs/pilih-kanal.jpg) |
 
 ## Memasang
 
@@ -42,7 +47,8 @@ Butuh Android 5.0 atau lebih baru, internet, dan Android System WebView versi te
 2. Buka filenya, lalu izinkan pemasangan dari sumber tersebut bila diminta.
 3. Buka KanalKu, setujui ketentuannya, buat PIN, lalu pilih kanal.
 
-Untuk memperbarui, buka **Orang tua → Atur lewat HP → Update**, atau pasang APK baru di atas versi lama. Pengaturan tetap tersimpan.
+> [!IMPORTANT]
+> **Sudah memakai versi 1.0?** Pasang 1.1 langsung di atasnya, **jangan hapus versi lama**. PIN, kanal, dan pengaturan tetap tersimpan. Sesudah 1.1, versi baru bisa dipasang dari **Orang tua → Update**.
 
 Unduh KanalKu hanya dari halaman ini. Kode SHA-256 setiap APK ditulis di catatan rilisnya, supaya keaslian filenya bisa diperiksa.
 
@@ -78,11 +84,12 @@ KanalKu tidak meminta nama, foto, lokasi, atau akun anak. PIN, daftar kanal, dan
 ## Yang perlu diketahui
 
 - **Aplikasi bisa dihentikan dari jauh.** Pembuat KanalKu bisa menghentikan semua aplikasi yang diunduh dari halaman ini jika ada masalah. Saat itu muncul layar "KanalKu sedang istirahat". Layar yang sama muncul jika status layanan di GitHub tidak terbaca selama 3 hari padahal internet jalan (24 jam di versi 1.0).
-- **Ada jatah harian.** YouTube membatasi jumlah permintaan daftar video per hari untuk seluruh pengguna. Kalau habis, kanal yang belum tersimpan baru bisa dibuka lagi setelah jatahnya diisi ulang.
+- **Ada jatah harian.** YouTube membatasi jumlah permintaan daftar video per hari untuk seluruh pengguna. Karena itu, satu perangkat bisa membuka sampai 60 kanal baru sehari. Kanal yang sudah pernah dibuka tetap bisa ditonton. Kalau batasnya tercapai, layar menunjukkan jam berapa bisa dicoba lagi.
 - **Resolusi mengikuti internet.** YouTube yang menentukannya secara otomatis.
 
 ## Rencana
 
+- [ ] Kontrol dari HP orang tua
 - [ ] Mencadangkan dan memulihkan kanal serta pengaturan
 - [ ] Riwayat tontonan untuk orang tua
 - [ ] Profil untuk setiap anak
