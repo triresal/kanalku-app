@@ -284,7 +284,10 @@ function focus(e){if(foc)foc.classList.remove('f');foc=e||null;if(cur==='lagi')k
 // Karakter sesuai tema. Hanya satu yang ada di halaman, jadi tidak membebani layar lain.
 var KR=__KR__,krk='';
 function karakter(id){var p={over:st.sleep?'tidur':'melambai',rehat:'tidur',kosong:kgg?'menunggu':'tidur',oops:'menunggu'}[id]||'',k=p&&id+p+(st.tema||0),e;if(k===krk)return;krk=k;[].forEach.call(document.querySelectorAll('.krk'),function(x){x.innerHTML=''});if(p){e=$(id).querySelector('.krk');e.className='krk '+p;e.innerHTML=KR[p][st.tema||0]}}
-function show(id,f){if(cur)$(cur).classList.remove('on');cur=id;karakter(id);$(id).classList.add('on');cls($('app'),'pmb',id==='buka');cls($('home'),'siapH',id==='buka'&&st.setuju!==false&&st.items.length>0);cls($('app'),'sky',/^(home|buka|over|lagi|ask|oops|rehat|kosong|versi|pesan1)$/.test(id));if(foc)foc.classList.remove('f');foc=null;focus(f||els()[0])}
+// Saat waktu habis, jam tidur, dan istirahat, layar boleh mati sendiri mengikuti pengaturan TV atau HP.
+var nyala=true;
+function menyala(n){if(n!==nyala){nyala=n;call('nyala',n?1:0)}}
+function show(id,f){if(cur)$(cur).classList.remove('on');cur=id;karakter(id);menyala(!/^(over|rehat)$/.test(id));$(id).classList.add('on');cls($('app'),'pmb',id==='buka');cls($('home'),'siapH',id==='buka'&&st.setuju!==false&&st.items.length>0);cls($('app'),'sky',/^(home|buka|over|lagi|ask|oops|rehat|kosong|versi|pesan1)$/.test(id));if(foc)foc.classList.remove('f');foc=null;focus(f||els()[0])}
 // Papan huruf dan daftar hasil dipindah sendiri-sendiri dengan tombol atas dan bawah.
 function sisi(e){var g=$(cur+'G');return g&&g.contains(e)?g:e.parentNode}
 function move(d){var L=els();if(!foc||L.indexOf(foc)<0){focus(L[0]);return}

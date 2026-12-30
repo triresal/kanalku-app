@@ -323,6 +323,14 @@ public class MainActivity extends Activity {
         }
         if (cmd.equals("unduhBatal")) { Unduh u = unduh; unduh = null; if (u != null) u.batalkan(); return "true"; }
         if (cmd.equals("opt")) { core.setOpt(a, Integer.parseInt(b)); if (a.equals("tema")) runOnUiThread(new Runnable() { public void run() { warnai(core.opt("tema") == 1); } }); return "true"; }
+        if (cmd.equals("nyala")) {
+            final boolean n = "1".equals(a);
+            runOnUiThread(new Runnable() { public void run() {
+                if (n) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            }});
+            return "true";
+        }
         if (cmd.equals("icon")) {
             final String id = a;
             String c = feed.cachedIcon(id, System.currentTimeMillis());
