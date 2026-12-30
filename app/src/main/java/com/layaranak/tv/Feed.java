@@ -33,7 +33,7 @@ public class Feed {
         return now - Long.parseLong(v.substring(0, i)) > max ? null : v.substring(i + 1);
     }
 
-    public String cached(String id, long now) { return simpanan("daftar6:" + id, now, HARI); }
+    public String cached(String id, long now) { return simpanan("daftar6:" + id, now, simpan); }
 
     public String cachedIcon(String id, long now) { return simpanan("icon:" + id, now, 25 * HARI); }
 
@@ -75,18 +75,26 @@ public class Feed {
     }
 
     // ---- Batas harian per perangkat, supaya satu perangkat tidak menghabiskan jatah bersama ----
-    // Kanal yang baru dibuka memakai 2 unit, jadi 30 kanal pilihan cukup dibuka semua dalam sehari.
-    static final int NONTON = 80, ORTU = 120;
+    // Membuka kanal punya hitungan sendiri, jadi kanal pilihan orang tua tidak terhalang guliran atau pencarian.
+    // Angkanya bisa diubah dari kabar.json tanpa update aplikasi.
+    private int batasBuka = 60, batasLain = 60;
+    private long simpan = HARI;
+    /** Orang tua masih bisa mencari kanal sesudah guliran video lama berhenti. */
+    private static final int ORTU = 40;
+    private final ThreadLocal<Boolean> membuka = new ThreadLocal<Boolean>();
 
-    private synchronized int unit() {
-        String v = s.get("unit"), h = kini() / HARI + " ";
+    public synchronized void jatah(int buka, int lain, int jam) { batasBuka = buka; batasLain = lain; simpan = jam * 3600000L; }
+
+    private synchronized int hitung(String k) {
+        String v = s.get(k), h = kini() / HARI + " ";
         return v != null && v.startsWith(h) ? Integer.parseInt(v.substring(h.length())) : 0;
     }
 
-    protected synchronized void catatUnit() { s.put("unit", kini() / HARI + " " + (unit() + 1)); }
+    private synchronized void tambah(String k) { s.put(k, kini() / HARI + " " + (hitung(k) + 1)); }
 
-    /** Nonton berhenti meminta di 80 unit; orang tua masih bisa mencari kanal sampai 120 unit. */
-    private void jatah(int batas) throws IOException { if (unit() >= batas) throw new IOException("batas"); }
+    protected void catatUnit() { if (membuka.get() == null) tambah("unit"); }
+
+    private synchronized void cekLain(int tambahan) throws IOException { if (hitung("unit") >= batasLain + tambahan) throw new IOException("batas"); }
 
     private static String e(String x) throws IOException { return URLEncoder.encode(x, "UTF-8"); }
 
@@ -96,7 +104,8 @@ public class Feed {
         // UULF = unggahan tanpa Shorts. Satu halaman sudah penuh video biasa, jadi hemat jatah harian.
         String isi = id.startsWith("UU") ? "UULF" + id.substring(2) : id;
         try {
-            jatah(NONTON);
+            if (hitung("buka") >= batasBuka) throw new IOException("batas");
+            membuka.set(true);
             JSONArray a = new JSONArray();
             JSONObject r = null;
             String next = "", awal = "";
@@ -112,6 +121,7 @@ public class Feed {
                 next = r.getString("next").isEmpty() ? "" : token(r.getString("next"));
                 if (next.isEmpty()) break;
             }
+            tambah("buka");
             JSONObject o = page(a, next.isEmpty() ? "" : penanda(isi, next));
             // Daftar kosong juga disimpan, supaya kanal tanpa video anak tidak menghabiskan jatah berulang kali.
             s.put("daftar6:" + id, now + " " + o);
@@ -120,7 +130,7 @@ public class Feed {
                 if (!awal.equals(s.get("awal:" + id))) { buang("hal6:" + isi + ":"); s.put("awal:" + id, awal); }
             }
             return o.toString();
-        } catch (Exception e) { return lama(id, now, sebab(e)); }
+        } catch (Exception e) { return lama(id, now, sebab(e)); } finally { membuka.remove(); }
     }
 
     /** batas = perangkat ini, kuota = jatah semua pengguna, yt = YouTube menolak, net = tidak tersambung. */
@@ -145,7 +155,7 @@ public class Feed {
             long now = kini();
             String v = simpanan(k, now, 7 * HARI);
             if (v != null) return v;
-            jatah(NONTON);
+            cekLain(0);
             v = halaman(id, token(next)).toString();
             catat(k);
             s.put(k, now + " " + v);
@@ -315,7 +325,7 @@ public class Feed {
 
     /** Judul terbaru untuk paling banyak 50 video. */
     public java.util.Map<String, String> judul(List<String> ids) throws IOException, JSONException {
-        jatah(ORTU);
+        cekLain(ORTU);
         StringBuilder b = new StringBuilder();
         for (String x : ids) b.append(b.length() == 0 ? "" : ",").append(x);
         java.util.Map<String, String> r = new java.util.HashMap<String, String>();
@@ -328,7 +338,7 @@ public class Feed {
     public boolean perluDicek(String type, String id) {
         if (Core.bawaan(id)) return false;
         try {
-            jatah(ORTU);
+            cekLain(ORTU);
             List<String> satu = java.util.Collections.singletonList(type.equals("video") || !id.startsWith("UU") ? id : "UULF" + id.substring(2));
             return (type.equals("video") ? videoAnak(satu) : untukAnak(satu)).isEmpty();
         } catch (Exception e) { return true; }
@@ -391,10 +401,10 @@ public class Feed {
             try {
                 if (!luas) {
                     if (!nama) tambahKanal(out, ada, q);
-                    jatah(ORTU);
+                    cekLain(ORTU);
                     if (h.length() > 2 && (nama || out.length() < 3)) masuk(out, ada, new JSONObject(api("channels?part=snippet,status&forHandle=" + e("@" + h))).optJSONArray("items"));
                 } else {
-                    jatah(ORTU);
+                    cekLain(ORTU);
                     if (sisaLuas() <= 0) throw new IOException("batas");
                     JSONArray a = new JSONObject(api("search?part=snippet&type=channel&maxResults=6&safeSearch=strict&regionCode=ID&relevanceLanguage=id&q=" + e(q))).optJSONArray("items");
                     s.put("luas", kini() / HARI + " " + (batasLuas - sisaLuas() + 1));

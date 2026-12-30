@@ -78,7 +78,7 @@ public class MainActivity extends Activity {
         String db = "";
         try { db = new String(asset("kanal.json"), "UTF-8"); } catch (IOException e) { /* hanya nama @ dan pencarian luas */ }
         kanal = new Kanal(store, db);
-        feed.atur(kanal, status.luas(), status.batasLuas());
+        feed.atur(kanal, status.luas(), status.batasLuas()); feed.jatah(status.batasBuka(), status.batasLain(), status.jamSimpan());
         hadir = new Hadir(store, namaVersi());
         core = new Core(store, new Core.Clock() {
             public long now() { return System.currentTimeMillis(); }
@@ -300,7 +300,7 @@ public class MainActivity extends Activity {
             pool.execute(new Runnable() { public void run() {
                 long t = System.currentTimeMillis();
                 status.cek(t);
-                feed.atur(kanal, status.luas(), status.batasLuas());
+                feed.atur(kanal, status.luas(), status.batasLuas()); feed.jatah(status.batasBuka(), status.batasLain(), status.jamSimpan());
                 js("App.layanan()");
                 if (!pribadi()) hadir.lapor(hari(), t);
                 kanal.segarkan(t, status);

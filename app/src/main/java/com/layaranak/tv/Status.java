@@ -167,6 +167,15 @@ public class Status {
         s.put("kbBaca", b.toString());
     }
 
+    // ---- Batas harian per perangkat: {"kanal":60,"lain":60,"jam":24}. Bagian yang tidak ditulis memakai angka bawaan. ----
+    private int angka(String k, int bawaan, int min, int max) { JSONObject c = kabar.optJSONObject("jatah"); return c == null ? bawaan : Math.max(min, Math.min(max, c.optInt(k, bawaan))); }
+    /** Kanal yang bisa dibuka sehari. */
+    public synchronized int batasBuka() { return angka("kanal", 60, 10, 300); }
+    /** Permintaan lain sehari: video lama dan pencarian. */
+    public synchronized int batasLain() { return angka("lain", 60, 10, 300); }
+    /** Berapa jam daftar video disimpan sebelum diambil lagi. */
+    public synchronized int jamSimpan() { return angka("jam", 24, 6, 168); }
+
     // ---- Pencarian luas ----
     public synchronized boolean luas() { JSONObject c = kabar.optJSONObject("cari"); return c == null || c.optBoolean("luas", true); }
     public synchronized int batasLuas() { JSONObject c = kabar.optJSONObject("cari"); return c == null ? 3 : Math.max(0, Math.min(20, c.optInt("batas", 3))); }
