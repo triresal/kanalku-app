@@ -1,0 +1,32 @@
+name: Cek kanal mingguan
+
+# Hanya melaporkan. Daftar kanal tidak diubah.
+on:
+  schedule:
+    # Senin 04.00 WIB
+    - cron: '0 21 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: daftar-kanal
+
+jobs:
+  cek:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 alat/cek_mingguan.py
+        env:
+          KUNCI_API: ${{ secrets.KUNCI_API }}
+      - name: Simpan
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add LAPORAN-KANAL.md
+          git diff --cached --quiet && exit 0
+          git commit -m "Laporan kanal"
+          git pull --rebase
+          git push

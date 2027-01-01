@@ -4,7 +4,6 @@ Jalankan dari folder utama proyek: python3 alat/buat_aset.py"""
 import os
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import base64,json,re,random
-from playwright.sync_api import sync_playwright as P
 from PIL import Image
 f={w:base64.b64encode(open('desain/huruf/fredoka-latin-%d-normal.woff2'%w,'rb').read()).decode() for w in(400,500,700)}
 d=json.load(open('desain/desain.json')); S=d['SPACE']
@@ -23,6 +22,8 @@ def bersih(s):
 B=lambda p:base64.b64encode(open(p,'rb').read()).decode()
 import io
 _o=io.BytesIO(); Image.open('desain/gambar/ikon.png').resize((168,168),Image.LANCZOS).save(_o,'WEBP',quality=90); IK=base64.b64encode(_o.getvalue()).decode()
+# Roket, satelit, dan kupu-kupu lama diganti hiasan di desain/gerak.json.
+sky=re.sub(r'<svg class="(?:or1|or2|jatuh|apung)".*?</svg>','',sky,flags=re.S)
 i0=sky.index('<div class="t1">'); sky=bersih(sky[:i0])+bersih(sky[i0:])
 random.seed(5)
 star=lambda n,w,h:''.join('<circle cx="%d" cy="%d" r="%s" fill="%s"/>'%(random.randint(6,w),random.randint(6,h),random.choice([1.6,2.2,3]),random.choice(['#fff','#ffe88a','#a9d8f8'])) for _ in range(n))
@@ -32,40 +33,64 @@ rok='<g transform="translate(318 52) rotate(62) scale(.62)">'+re.sub(r'^<g[^>]*>
 hhero='<svg class="t0" width="390" height="150" viewBox="0 0 390 150">'+star(20,386,18)+'<circle cx="195" cy="640" r="532" fill="#013a96"/><circle cx="195" cy="640" r="523" fill="#0261cf"/><circle cx="195" cy="640" r="515" fill="#008ff9"/><g fill="#3bb605"><rect x="96" y="132" width="84" height="40" rx="20"/><rect x="236" y="136" width="90" height="40" rx="20"/></g><path d="M196 74Q262 40 392 62" fill="none" stroke="#5a86d8" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/>'+rok+'</svg>'
 hud='<svg class="t0" width="1280" height="190">'+star(26,1270,180)+'</svg>'
 CM={('Kastari Sentra' if a=='Kastari' else a):b for a,b in d['CH']}
-hero+=d['T1']['hero']; hud+=d['T1']['hud']; hpbg+=d['T1']['starhp']; hhero+=d['T1']['hhero']
-W={'#00205e':'#a8195a','#013083':'#a8195a','#012b78':'#b5245f','#013a96':'#c93a7c','#c9dcff':'#ffd9e8','#5a86d8':'#e58bb3','#1d468f':'#c93a7c','#fb0628':'#fed505','#fa0550':'#5b1fa0','#4a5f8f':'#8a4a66','rgba(0,18,56,.75)':'rgba(70,8,38,.75)'}
-KHUSUS={'#home .kps':'background:#a8195a','#home .kps .mt':'display:none','#home.mlm .kps .bl':'display:none','#home .kps .bg':'display:inline-block','#home .sl':'color:#fff','.b.pk':'background:#fff;color:#a8195a','#home .pk svg':'background:#a8195a','#home .pk.f svg':'box-shadow:0 0 0 5px #d63f7e,0 0 0 12px #fed505','#tkb':'box-shadow:0 0 0 4px #d63f7e','.b.sel':'color:#4a0626','#btns .hi svg':'stroke:#4a0626','.kt.x b:before':'border-color:#4a0626','.wk':'background:#8f1249','.ch .b svg':'stroke:#4a0626','#btns .hi.kc2':'color:#4a0626','header':'background:#d63f7e'}
-def bunga(s,app):
-    """Seluruh aturan disalin dengan warna tema bunga, supaya urutan prioritasnya tetap sama."""
-    css=re.sub(r'/\*.*?\*/|@font-face\{[^}]*\}|@keyframes \w+\{(?:[^{}]*\{[^}]*\})*\}','',s[s.index('<style>')+7:s.index('</style>')],flags=re.S); out=''
+def tanpa_bumi(s):
+    i=s.index('</svg>'); a,b=s[:i],s[i:]
+    a=re.sub(r'<circle cx="1010" cy="452"[^>]*/>|<path d="M842 262c[^>]*/>','',a)
+    a=re.sub(r'<g transform="translate\([^"]*"><g fill="[^"]*">(?:<circle[^>]*/>)+</g><circle[^>]*/></g>','',a)
+    return a+b
+_bm=json.load(open('desain/gerak.json'))['bumi']; hero=tanpa_bumi(hero)+'<div class="b8 t0">'+_bm[0]+'</div>'
+hero+=tanpa_bumi(d['T1']['hero'])+'<div class="b8 t1">'+_bm[1]+'</div>'; hud+=d['T1']['hud']; hpbg+=d['T1']['starhp']; hhero+=d['T1']['hhero']
+# ---- Warna tema. Aturan CSS ditulis sekali dengan tanda ~n~, lalu halaman mengisinya dengan warna tema yang dipakai (tema 1 sampai 3).
+W=['#012f84','#00205e','#013083','#012b78','#013a96','#c9dcff','#5a86d8','#1d468f','#fb0628','#fa0550','#4a5f8f','rgba(0,18,56,.75)']
+PAL=[None,
+ ['#b02a66','#a8195a','#a8195a','#b5245f','#c93a7c','#ffd9e8','#e58bb3','#c93a7c','#fed505','#5b1fa0','#8a4a66','rgba(70,8,38,.75)','#d63f7e','#4a0626','#8f1249','#ffc4dc','#f7bfd6'],
+ ['#12502f','#0f4a2c','#0e4428','#115030','#1f7a48','#d3f5d8','#7cc795','#1f7a48','#fb0628','#fa0550','#4f6f5c','rgba(4,32,18,.75)','#14603a','#08301b','#0b3820','#c4f0cd','#b5e6c1'],
+ ['#4a2790','#43238a','#4f2a9c','#4a2790','#6440b4','#eadcff','#b193ec','#6440b4','#fb0628','#fa0550','#65508f','rgba(32,10,70,.75)','#6a3fb8','#2a1259','#3c1f80','#e3d3ff','#dccbfa']]
+# ~12~ latar halaman, ~13~ tinta di atas kuning, ~14~ lembar gelap, ~15~ ubin terpilih, ~16~ tulisan redup
+KHUSUS={'#home .kps':'background:~1~','.b.pk':'background:#fff;color:~1~','#home .pk svg':'background:~1~','#home .pk.f svg':'box-shadow:0 0 0 5px ~12~,0 0 0 12px #fed505','#tkb':'box-shadow:0 0 0 4px ~12~','.b.sel':'color:~13~','#btns .hi svg':'stroke:~13~','.wk':'background:~14~','.ch .b svg':'stroke:~13~','#btns .hi.kc2':'color:~13~','.k.pl,#editG .k.pl.on':'background:~15~'}
+# Halaman HP: lembar bawah dibuat lebih gelap supaya tombol di dalamnya tetap terlihat.
+HP1={'#lb>div':'background:~14~','nav button':'color:~16~','.ub small':'color:~5~'}
+def warnai(s,app):
+    """Seluruh aturan disalin dengan tanda warna, supaya urutan prioritasnya tetap sama."""
+    css=re.sub(r'/\*.*?\*/|@font-face\{[^}]*\}|@keyframes \w+\{(?:[^{}]*\{[^}]*\})*\}','',s[s.index('<style>')+7:s.index('</style>')],flags=re.S); out=''; K=dict(KHUSUS if app else HP1); pakai=set()
     for sel,body in re.findall(r'([^{}]+)\{([^{}]*)\}',css):
-        sel=sel.strip(); v=re.sub('|'.join(map(re.escape,W)),lambda m:W[m.group(0)],body)+(';'+KHUSUS[sel] if sel in KHUSUS else '')
-        if '.t0' in sel or '.t1' in sel or sel.startswith('@') or sel=='[hidden]' or (sel=='*' and not app): continue
-        if app: q=','.join('body' if x in('html','body') else x.replace('#app','#app.bunga') if x.startswith('#app') else '#app.bunga '+x for x in sel.split(',')); 
-        else: q=','.join('body.bunga' if x=='body' else 'body.bunga '+x for x in sel.split(','))
+        sel=sel.strip(); v=re.sub('|'.join(map(re.escape,W)),lambda m:'~%d~'%W.index(m.group(0)),body)
+        if sel in K: v+=';'+K[sel]; pakai.add(sel)
+        if re.search(r'\.t[0-3]\b',sel) or sel.startswith('@') or sel=='[hidden]' or (sel=='*' and not app): continue
         if app and sel=='html,body': continue
+        q=','.join(('body' if x in('html','body') else x.replace('#app','#app.tm') if x.startswith('#app') else '#app.tm '+x) if app else ('body.tm' if x=='body' else 'body.tm '+x) for x in sel.split(','))
         out+=q+'{'+v+'}'+chr(10)
-    if app: out+='#app.bunga.sky,#app.bunga .hero{background:#d63f7e}'
-    return s.replace('/*TEMA*/',out)
-PV=['','']
+    assert pakai==set(K),set(K)-pakai
+    if app: out+='#app.tm.sky,#app.tm .hero{background:~12~}'
+    return s.replace('/*TEMA*/','</style><style id="tg"></style><style>'),out
+DN=json.load(open('desain/dunia.json'))
+sky=sky[:-6]+''.join('<div class="t%d">%s</div>'%(n,bersih(DN['sky'][str(n)])) for n in(2,3))+'</div>'
+for n in '23': hero+=DN['hero'][n]+'<div class="b8 t%s">%s</div>'%(n,DN['bumi'][n]); hpbg+=DN['starhp'][n]; hhero+=DN['hhero'][n]
 KONTAK=re.search(r'^KONTAK=(.*)$',open('gradle.properties').read(),re.M).group(1).strip()
 T=lambda n:open('desain/karakter/'+n).read()
-KAR=dict(__KR__=json.dumps({k:[T(k+'-astronot.svg').strip(),T(k+'-hijab.svg').strip()] for k in('melambai','menunggu','tidur')}).replace('</','<\\/'),__BUKA0__=T('pembuka-angkasa.html'),__BUKA1__=T('pembuka-bunga.html'),__SETUJU__=T('persetujuan-astronot.html'))
+J=lambda o:json.dumps(o,ensure_ascii=False).replace('</','<\\/')
+G12=json.load(open('desain/gerak.json')); KN=('astronot','hijab','dino','putri'); POSE=('melambai','tidur','istirahat','menunggu','bingung')
+BARU=['UU'+x['id'][2:] for x in json.load(open('docs/kanal-1.2.json'))['kanal'] if x['baru']]
+KAR=dict(__KL__=J({n:{q:T('lingkaran/%s-%s.svg'%(n,q)).strip() for q in POSE} for n in KN}),__KW__=J({n:T('lingkaran/wajah-%s.svg'%n).strip() for n in KN}),__GR__=J({k:G12[k] for k in('ikon','buka','hias','terbang','adegan','huruf')}),__BARU__=J(BARU))
+KAR['/*GERAK*/']=G12['css']
+def qr_halaman():
+    """Keempat QR bentuknya sama, jadi bentuknya disimpan sekali dan warnanya per tema."""
+    A=[re.split(r'(#[0-9a-f]{6}|qk-\w+)',open('desain/gambar/qr/qr-%s.svg'%n).read().strip()) for n in('angkasa','bunga','dino','putri')]
+    assert all(x[0::2]==A[0][0::2] for x in A),'bentuk QR berbeda'
+    B=[k for k in range(1,len(A[0]),2) if len({x[k] for x in A})>1]
+    return [''.join('~%d~'%B.index(k) if k in B else v for k,v in enumerate(A[0])),[[x[k] for k in B] for x in A]]
+KAR['__QRH__']=J(qr_halaman())
+KAR['__KM__']=J({n:T('lingkaran/%s-melambai.svg'%n).strip() for n in KN})
 def r(s):
     for k,v in KAR.items(): s=s.replace(k,v)
-    for k,v in dict(__F400__=f[400],__KONTAK__=KONTAK,__IKON__=IK,__F500__=f[500],__F700__=f[700],__SKY__=sky,__HERO__=hero,__HUD__=hud,__STARHP__=hpbg,__HHERO__=hhero,__CC1__=json.dumps(d['T1']['CC']),__PV0__=PV[0],__PV1__=PV[1],__MOTIF__=json.dumps(d['M']).replace('</','<\\/'),__CM__=json.dumps(CM,ensure_ascii=False),__CC__=json.dumps(d['CC'])).items(): s=s.replace(k,v)
+    for k,v in dict(__F400__=f[400],__KONTAK__=KONTAK,__IKON__=IK,__F500__=f[500],__F700__=f[700],__SKY__=sky,__HERO__=hero,__HUD__=hud,__STARHP__=hpbg,__HHERO__=hhero,__CC1__=json.dumps(d['T1']['CC']),__PAL__=json.dumps(PAL),__TG__=TG[0],__MOTIF__=json.dumps(d['M']).replace('</','<\\/'),__CM__=json.dumps(CM,ensure_ascii=False),__CC__=json.dumps(d['CC'])).items(): s=s.replace(k,v)
     return s
-open('app/src/main/assets/app.html','w').write(r(bunga(open('desain/app.src.html').read().replace('__KARAKTER__',T('karakter.css')),True))); open('app/src/main/assets/hp.html','w').write(r(bunga(open('desain/hp.src.html').read(),False)))
+TG=['']
+def tulis(nama,s,app):
+    s,TG[0]=warnai(s,app); TG[0]=J(TG[0]); open('app/src/main/assets/'+nama,'w').write(r(s))
+tulis('app.html',open('desain/app.src.html').read().replace('__KARAKTER__',T('karakter.css')),True); tulis('hp.html',open('desain/hp.src.html').read(),False)
 import os
+# Banner disimpan utuh supaya perpaduan warnanya tetap halus.
 for t,p,z in(('xhdpi/banner','desain/gambar/banner.png',(640,360)),('xxxhdpi/icon','desain/gambar/ikon.png',(192,192)),('xxxhdpi/ikon_latar','desain/gambar/adaptif.png',(432,432))):
-    os.makedirs('app/src/main/res/drawable-'+t.split('/')[0],exist_ok=True); Image.open(p).convert('RGBA').resize(z,Image.LANCZOS).quantize(256,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE).save('app/src/main/res/drawable-%s.png'%t,optimize=True)
+    os.makedirs('app/src/main/res/drawable-'+t.split('/')[0],exist_ok=True); im=Image.open(p).convert('RGBA').resize(z,Image.LANCZOS); im=im.convert('RGB') if 'banner' in t else (im.quantize(256,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE) if 'latar' not in t else im.convert('RGB').quantize(256,dither=Image.Dither.NONE)); im.save('app/src/main/res/drawable-%s.png'%t,optimize=True)
 
-# Gambar contoh di layar Pilih tema: dipotret dari halaman depan yang sebenarnya.
-import io
-IT=[dict(type='list',id='UU'+a,title=b,thumb='') for a,b in re.findall(r'\{"([\w-]{22})", "([^"]+)"\}',open('app/src/main/java/com/layaranak/tv/Core.java').read())]
-with P() as p:
-    b=p.chromium.launch()
-    for t in(0,1):
-        g=b.new_page(viewport={'width':1280,'height':720}); g.add_init_script("window.Layar={call:function(k,c){return c=='state'?JSON.stringify(%s):''}}"%json.dumps(dict(items=IT,left=-1,limit=0,bed=0,sleep=False,anim=True,tema=t)))
-        g.route('**/*',lambda q:q.fulfill(body=open('app/src/main/assets/app.html').read(),content_type='text/html') if q.request.url=='https://com.layaranak.tv/' else q.abort()); g.goto('https://com.layaranak.tv/'); g.evaluate('App.start()'); g.wait_for_timeout(700); g.evaluate("document.querySelector('.f').classList.remove('f')"); im=Image.open(io.BytesIO(g.screenshot())).convert('RGB').resize((780,438),Image.LANCZOS); o=io.BytesIO(); im.save(o,'JPEG',quality=82); PV[t]=base64.b64encode(o.getvalue()).decode(); g.close()
-open('app/src/main/assets/app.html','w').write(r(bunga(open('desain/app.src.html').read().replace('__KARAKTER__',T('karakter.css')),True)))

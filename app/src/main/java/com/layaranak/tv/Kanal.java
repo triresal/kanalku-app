@@ -16,23 +16,59 @@ import org.json.JSONObject;
 public class Kanal {
     static final String SUMBER = "https://raw.githubusercontent.com/triresal/kanalku-app/main/app/src/main/assets/kanal.json";
     /** Satu kanal: id berawalan UU, nama, dan kata lain untuk mencarinya. */
-    public static class Isi { String id, nama, kata; int urut, nilai; boolean belum; }
+    public static class Isi { String id, nama, kata; int urut, nilai, anak; boolean belum; }
 
     public static String nama(Isi k) { return k.nama; }
     public static int jumlah(String t) { return urai(t).size(); }
 
     private final Core.Store s;
     private List<Isi> isi;
+    private List<String[]> awal;
 
     public Kanal(Core.Store s, String bawaan) {
         this.s = s;
         List<Isi> a = urai(bawaan), b = urai(s.get("kanalDb"));
-        isi = b.size() > 0 && versi(s.get("kanalDb")) >= versi(bawaan) ? b : a;
+        boolean baru = b.size() > 0 && versi(s.get("kanalDb")) >= versi(bawaan);
+        isi = baru ? b : a;
+        awal = susunan(baru ? s.get("kanalDb") : bawaan, isi);
     }
 
     private static int versi(String t) { try { return new JSONObject(t).optInt("versi"); } catch (Exception e) { return 0; } }
 
-    /** {"versi":1,"kanal":[["UC...","Nama","kata lain"], ...]}. Angka 1 di akhir baris = belum dipastikan resmi. */
+    /** 30 kanal untuk pemasangan baru: {"awal":["UC...", ...]}. Kosong bila tidak ditulis atau terlalu sedikit. */
+    static List<String[]> susunan(String t, List<Isi> isi) {
+        List<String[]> r = new ArrayList<String[]>();
+        try {
+            JSONArray a = new JSONObject(t).getJSONArray("awal");
+            java.util.Set<String> ada = new java.util.HashSet<String>();
+            for (int i = 0; i < a.length() && r.size() < 48; i++)
+                for (Isi k : isi) if (a.getString(i).equals("UC" + k.id.substring(2)) && ada.add(k.id)) r.add(new String[]{k.id, k.nama});
+        } catch (Exception e) { r.clear(); }
+        if (r.size() < 6) r.clear();
+        return r;
+    }
+
+    public synchronized List<String[]> awal() { return awal; }
+
+    public synchronized boolean ada(String id) { for (Isi k : isi) if (k.id.equals(id)) return true; return false; }
+
+    public synchronized List<String> ids() { List<String> r = new ArrayList<String>(); for (Isi k : isi) r.add(k.id); return r; }
+
+    /** Semua kanal pilihan untuk layar Tambah kanal: [{id, title, kata, cek}]. */
+    public synchronized JSONArray semua() throws JSONException {
+        JSONArray r = new JSONArray();
+        for (Isi k : isi) if (!k.belum) r.put(new JSONObject().put("id", k.id).put("title", k.nama).put("kata", k.kata).put("cek", k.anak == 2));
+        return r;
+    }
+
+    /** 1 = sudah diperiksa dan untuk anak, 2 = perlu dicek orang tua, 0 = belum dikenal. */
+    public synchronized int anak(String id) {
+        for (Isi k : isi) if (k.id.equals(id)) return k.anak;
+        return 0;
+    }
+
+    /** {"versi":1,"kanal":[["UC...","Nama","kata lain",0,1], ...]}. Angka pertama: 1 = belum dipastikan resmi.
+        Angka kedua: 1 = untuk anak, 2 = perlu dicek orang tua. Keduanya boleh tidak ditulis. */
     static List<Isi> urai(String t) {
         List<Isi> r = new ArrayList<Isi>();
         if (t == null || t.length() > 60000) return r;
@@ -47,6 +83,7 @@ public class Kanal {
                 k.kata = polos(k.nama + " " + x.optString(2));
                 k.urut = i;
                 k.belum = x.optInt(3) == 1;
+                k.anak = x.optInt(4);
                 r.add(k);
             }
         } catch (JSONException e) { r.clear(); }
@@ -63,7 +100,7 @@ public class Kanal {
             s.put("kanalKapan", String.valueOf(now));
             if (b.size() < 20) return;
             s.put("kanalDb", t);
-            synchronized (this) { isi = b; }
+            synchronized (this) { isi = b; awal = susunan(t, b); }
         } catch (IOException e) { /* coba lagi pada pengecekan berikutnya */ }
     }
 

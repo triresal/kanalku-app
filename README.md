@@ -13,12 +13,14 @@ Anak suka menonton video, tetapi tidak semua yang muncul berikutnya cocok untuk 
 
 ## Untuk ayah bunda
 
-- **Pilih kanalnya sendiri.** Mulai dari 30 kanal anak, lalu tambah kanal lain dengan mengetik namanya di TV, atau tambah kanal, playlist, dan video lewat HP.
+- **Pilih kanalnya sendiri.** Mulai dari 30 kanal anak, lalu tambah kanal lain dari daftar 110 kanal anak. Kanal, playlist, dan video juga bisa ditambah lewat HP.
 - **Video untuk anak didahulukan.** Semua video dari kanal yang dipilih tampil, kecuali Shorts dan video khusus dewasa. Yang ditandai YouTube "dibuat untuk anak" ditaruh lebih dulu.
+- **Kontrol dari HP.** Jeda, suara, sisa waktu, urutan kanal, dan remote TV bisa diatur dari HP di Wi-Fi yang sama. Tanpa memasang aplikasi di HP, dan dikunci PIN.
 - **Blokir video dengan sekali tahan.** Tahan videonya sekitar satu detik dengan jari atau tombol OK di remote. Video itu hilang dari halaman kanal, Putar acak, dan Cari. Mengembalikannya lewat **Orang tua → Atur video**, jadi tetap butuh PIN.
 - **Label kanal.** Saat menambah kanal, KanalKu memberi tahu apakah YouTube menandainya untuk anak. Label ini membantu, tetapi tidak menggantikan pengawasan orang tua.
-- **Batasi waktu nonton.** Atur lama menonton per hari dan jam tidur, termasuk waktu pilihan sendiri. Saat waktunya habis, layar menutup sendiri.
+- **Batasi waktu nonton.** Atur lama menonton per hari dan jam tidur, termasuk waktu pilihan sendiri. Anak diingatkan saat sisa 5 menit dan 1 menit, lalu layarnya menutup sendiri.
 - **Tambah waktu dengan PIN.** Tambah 5, 10, 15 menit, atau atur sendiri. Video tadi lanjut dari menit terakhirnya.
+- **Menutup sendiri kalau ditinggal.** Halaman utama dan halaman kanal yang didiamkan 5 menit menampilkan jam besar, lalu KanalKu menutup 10 menit kemudian. Video yang sedang diputar tidak terganggu.
 - **Update dari dalam aplikasi.** Pesan dan versi baru ada di menu orang tua.
 - **Kunci dengan PIN.** Anak tidak bisa mengubah kanal dan pengaturan.
 - **Tanpa akun dan tanpa iklan dari KanalKu.** Video diputar oleh pemutar YouTube, jadi iklan dari YouTube masih mungkin muncul.
@@ -30,15 +32,23 @@ Anak suka menonton video, tetapi tidak semua yang muncul berikutnya cocok untuk 
 - **Putar acak.** Urutannya baru setiap kali ditekan.
 - **Cari di dalam kanal.** Pencarian hanya di kanal yang sedang dibuka.
 - **Volume, subtitle, dan kecepatan** 0,5x sampai 1x langsung di bilah kontrol, tanpa menutupi video.
-- **Dua tema dengan karakternya sendiri.** Astronot di Luar angkasa, dan anak berhijab di Taman bunga.
+- **Empat tema dengan karakternya sendiri.** Luar angkasa, Taman bunga, Dunia dino, dan Istana putri.
 
-| Layar pembuka | Tema Taman bunga |
+| Taman bunga | Dunia dino |
 | --- | --- |
-| ![Layar pembuka](docs/pembuka.jpg) | ![Tema Taman bunga](docs/utama-bunga.jpg) |
+| ![Tema Taman bunga](docs/utama-bunga.jpg) | ![Tema Dunia dino](docs/utama-dino.jpg) |
+| **Istana putri** | **Layar pembuka** |
+| ![Tema Istana putri](docs/utama-putri.jpg) | ![Layar pembuka](docs/pembuka.jpg) |
 | **Menu orang tua** | **Tambah waktu** |
 | ![Menu orang tua](docs/menu.jpg) | ![Tambah waktu](docs/tambah-waktu.jpg) |
 | **Jam tidur** | **Pilih kanal** |
 | ![Jam tidur](docs/jam-tidur.jpg) | ![Pilih kanal](docs/pilih-kanal.jpg) |
+| **Layar istirahat** | **Pesan** |
+| ![Layar istirahat](docs/layar-istirahat.jpg) | ![Pesan](docs/pesan.jpg) |
+
+**Kontrol dari HP**
+
+![Kontrol dari HP](docs/kontrol-hp.jpg)
 
 ## Memasang
 
@@ -46,10 +56,10 @@ Butuh Android 5.0 atau lebih baru, internet, dan Android System WebView versi te
 
 1. Unduh APK terbaru dari halaman [Releases](https://github.com/triresal/kanalku-app/releases/latest).
 2. Buka filenya, lalu izinkan pemasangan dari sumber tersebut bila diminta.
-3. Buka KanalKu, setujui ketentuannya, buat PIN, lalu pilih kanal.
+3. Buka KanalKu, pilih tema, setujui ketentuannya, buat PIN, lalu pilih kanal.
 
 > [!IMPORTANT]
-> **Sudah memakai versi 1.0?** Pasang 1.1 langsung di atasnya, **jangan hapus versi lama**. PIN, kanal, dan pengaturan tetap tersimpan. Sesudah 1.1, versi baru bisa dipasang dari **Orang tua → Update**.
+> **Sudah memakai KanalKu? Jangan hapus versi lama.** Di versi 1.1, buka **Orang tua → Update**. Di versi 1.0, pasang APK terbaru langsung di atasnya. PIN, kanal, dan pengaturan tetap tersimpan.
 
 Unduh KanalKu hanya dari halaman ini atau dari [triresal.github.io/kanalku-link](https://triresal.github.io/kanalku-link/), yang mengambil APK dari rilis di sini. Kode SHA-256 setiap APK ditulis di catatan rilisnya, supaya keaslian filenya bisa diperiksa.
 
@@ -70,11 +80,11 @@ Belum ada yang tampil sampai orang tua memilihnya.
 
 | | | | | | |
 | --- | --- | --- | --- | --- | --- |
-| Riko The Series | Nussa | Omar & Hana | KABI | Hafiz & Hafizah | JunyTony |
-| Domikado | Kinderflix | Bing | Blippi | Yufid Kids | Dongeng Kita |
-| Syamil Dodo | Diva The Series | Kastari Sentra | Robocar Poli | Tayo | BabyBus |
-| Riri | Shimajiro | Uwa and Friends | Baba Lili Tata | Cocobi | Pocoyo |
-| Pororo | Baby Shark | Super Wings | Polisi Labrador | Leo si Truk | Nat Geo Kids |
+| Bing | Riko The Series | Nussa | Kinderflix | Blippi | Ms Rachel |
+| Omar & Hana | Minivila | Pororo | Tayo | BabyBus | Baby Shark |
+| KABI | Yufid Kids | Rodja Ceria | Hafiz & Hafizah | Sarah Playschool | Winikidi |
+| Jalan Sesama | Diva The Series | WakaKibo Kids | Shimajiro | Numberblocks | Bluey |
+| PAW Patrol | Polisi Labrador | Leo si Truk | Baba Lili Tata | BabyZu | Morphle |
 
 Semua video berasal dari kanal resminya di YouTube. KanalKu tidak menyimpan atau menyalin video. Isi kanal dibuat oleh pemiliknya masing-masing, jadi orang tua tetap perlu melihat sendiri apakah kanalnya cocok untuk anak.
 
@@ -90,7 +100,6 @@ KanalKu tidak meminta nama, foto, lokasi, atau akun anak. PIN, daftar kanal, dan
 
 ## Rencana
 
-- [ ] Kontrol dari HP orang tua
 - [ ] Mencadangkan dan memulihkan kanal serta pengaturan
 - [ ] Riwayat tontonan untuk orang tua
 - [ ] Profil untuk setiap anak

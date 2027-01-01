@@ -45,7 +45,15 @@ public class MainActivity extends Activity {
     private volatile Unduh unduh;
     private volatile boolean aktif;
     private final java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(3);
-    private PhoneServer server;
+    private volatile PhoneServer server;
+    /** HP orang tua yang boleh mengontrol TV ini. */
+    private Kendali kendali;
+    /** Keadaan pemutar, dikirim halaman TV tiap detik. Angka unduhan: -2 belum, -1 gagal, 0-100 jalan, 101 siap dipasang. */
+    private volatile String layar = "{}";
+    private volatile int maju = -2;
+    /** Dibuka lagi sesudah dihentikan Android di latar belakang: langsung ke halaman utama, tanpa pembuka. */
+    private volatile boolean lanjutan;
+    private boolean perluWeb;
     /** Hanya halaman kita yang tahu kunci ini; iframe YouTube tidak bisa memanggil jembatan. */
     private final String key = UUID.randomUUID().toString();
 
@@ -61,10 +69,11 @@ public class MainActivity extends Activity {
             l.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
             getWindow().setAttributes(l);
         }
+        lanjutan = b != null;
         final SharedPreferences p = getSharedPreferences("layar", MODE_PRIVATE);
         // Layar pertama langsung sewarna tema. Mesin web yang berat baru dibuat sesudah warnanya tampil.
         root = new FrameLayout(this);
-        warnai("1".equals(p.getString("opt:tema", "0")));
+        warnai(nomor(p.getString("opt:tema", "0")));
         setContentView(root);
         store = new Core.Store() {
             public String get(String k) { return p.getString(k, null); }
@@ -75,16 +84,23 @@ public class MainActivity extends Activity {
         } catch (Exception e) { /* tetap memakai daftar bawaan Android */ }
         feed = new Feed(store, kunciApi(), getPackageName(), sidik());
         status = new Status(store, pribadi());
+        try { status.bawaan(new org.json.JSONArray(new String(asset("pesan.json"), "UTF-8"))); } catch (Exception e) { /* hanya pesan dari GitHub */ }
         String db = "";
         try { db = new String(asset("kanal.json"), "UTF-8"); } catch (IOException e) { /* hanya nama @ dan pencarian luas */ }
         kanal = new Kanal(store, db);
-        feed.atur(kanal, status.luas(), status.batasLuas()); feed.jatah(status.batasBuka(), status.batasLain(), status.jamSimpan());
         hadir = new Hadir(store, namaVersi());
         core = new Core(store, new Core.Clock() {
             public long now() { return System.currentTimeMillis(); }
             public int menit() { java.util.Calendar k = java.util.Calendar.getInstance(); return k.get(java.util.Calendar.HOUR_OF_DAY) * 60 + k.get(java.util.Calendar.MINUTE); }
             public String day() { return hari(); }
         });
+        kendali = new Kendali(store, new Core.Clock() {
+            public long now() { return System.currentTimeMillis(); }
+            public int menit() { return 0; }
+            public String day() { return hari(); }
+        }, core);
+        terapkan();
+        core.awal(kanal.awal());
         // Bila aplikasi mati dalam semenit pertama, anggap perangkatnya tidak kuat dan mulai dengan latar diam.
         if ("1".equals(p.getString("mulai", "0"))) p.edit().putString("lemah", "1").apply();
         core.setLemah(kecil() || "1".equals(p.getString("lemah", "0")));
@@ -103,19 +119,29 @@ public class MainActivity extends Activity {
         utas.postDelayed(buat, 1000);
     }
 
-    /** Warna layar sebelum halamannya tampil: biru untuk Luar angkasa, pink untuk Taman bunga. */
-    private void warnai(boolean bunga) {
-        int w = bunga ? 0xFFD63F7E : 0xFF00205E;
+    /** Pengaturan dari kabar.json: batas, blokir darurat, dan kanal pilihan. */
+    private void terapkan() {
+        feed.atur(kanal, status.luas(), status.batasLuas());
+        feed.jatah(status.batasBuka(), status.batasLain(), status.jamSimpan());
+        try { core.jarakJauh(status.larang(), status.pilihan(hari())); } catch (org.json.JSONException e) { /* tetap memakai yang lama */ }
+    }
+
+    /** Warna layar sebelum halamannya tampil: Luar angkasa, Taman bunga, Dunia dino, Istana putri. */
+    private static final int[] WARNA = {0xFF00205E, 0xFFD63F7E, 0xFF14603A, 0xFF6A3FB8};
+    private static final String[] KELAS = {"", "tm bunga ", "tm dino ", "tm istana "};
+    private static int nomor(String s) { return s.matches("[0-3]") ? s.charAt(0) - '0' : 0; }
+    private void warnai(int tema) {
+        int w = WARNA[tema];
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(w));
         root.setBackgroundColor(w);
         if (web != null) web.setBackgroundColor(w);
         // Android 12 ke atas: layar ikon dari Android ikut tema mulai pembukaan berikutnya.
-        if (Build.VERSION.SDK_INT >= 31) getSplashScreen().setSplashScreenTheme(bunga ? R.style.AppBunga : R.style.App);
+        if (Build.VERSION.SDK_INT >= 31) getSplashScreen().setSplashScreenTheme(new int[]{R.style.App, R.style.AppBunga, R.style.AppDino, R.style.AppIstana}[tema]);
     }
 
     @android.annotation.SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     private void buatWeb(final SharedPreferences p) {
-        boolean bunga = core.opt("tema") == 1;
+        int tema = core.opt("tema");
         try { web = new WebView(this); } catch (RuntimeException e) {
             android.widget.TextView t = new android.widget.TextView(this);
             t.setTextSize(24);
@@ -124,7 +150,7 @@ public class MainActivity extends Activity {
             setContentView(t);
             return;
         }
-        web.setBackgroundColor(bunga ? 0xFFD63F7E : 0xFF00205E);
+        web.setBackgroundColor(WARNA[tema]);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -132,6 +158,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setSupportMultipleWindows(false);
+        s.setTextZoom(100); // Ukuran huruf besar di setelan Android tidak menggeser tulisan dari tombolnya.
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             // Tidak ada tautan yang boleh membawa anak keluar dari aplikasi.
@@ -144,6 +171,15 @@ public class MainActivity extends Activity {
             // Mesin web dihentikan Android, biasanya karena RAM habis. Layarnya dibuka ulang, aplikasinya tidak ikut tertutup.
             @Override public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
                 if (v != web) return true;
+                // Di latar belakang itu wajar: Android sedang butuh RAM. Mesinnya dibuat lagi saat layarnya dibuka.
+                if (!aktif) {
+                    root.removeAllViews();
+                    web = null;
+                    v.destroy();
+                    stopServer();
+                    perluWeb = true;
+                    return true;
+                }
                 boolean lagi = System.currentTimeMillis() - p.getLong("mesin", 0) < 60000L;
                 p.edit().putLong("mesin", System.currentTimeMillis()).putString("lemah", "1").putString("mulai", "0").commit();
                 root.removeAllViews();
@@ -161,7 +197,7 @@ public class MainActivity extends Activity {
         root.addView(web);
         try {
             String html = new String(asset("app.html"), "UTF-8").replace("__KEY__", key);
-            if (bunga) html = html.replace("<body><div id=\"app\">", "<body style=\"background:#d63f7e\"><div id=\"app\" class=\"bunga sky\">");
+            if (tema > 0) html = html.replace("<body><div id=\"app\">", String.format("<body style=\"background:#%06x\"><div id=\"app\" class=\"%ssky\">", WARNA[tema] & 0xFFFFFF, KELAS[tema]));
             web.loadDataWithBaseURL(ORIGIN + "/", html, "text/html", "UTF-8", null);
         } catch (IOException e) { throw new RuntimeException(e); }
     }
@@ -183,23 +219,25 @@ public class MainActivity extends Activity {
     private int kode() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception e) { return 0; } }
     private String namaVersi() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; } }
 
+    private void lapor(int p) { maju = p; js("App.unduhan(" + p + ")"); }
+
     /** Mengunduh versi baru. Pemasangannya tetap dikonfirmasi di layar Android. */
     private void unduhBaru() {
         final JSONObject b = status.baru(kode());
-        if (b == null) { js("App.unduhan(-1)"); return; }
+        if (b == null) { lapor(-1); return; }
         if (unduh != null) return;
         final Unduh u = unduh = new Unduh();
         new Thread(new Runnable() { public void run() {
             try {
                 Updates up = new Updates();
                 File f = up.berkas();
-                if (u.ambil(b.getString("apk"), b.getString("sha256"), f, new Unduh.Lapor() { public void maju(int p) { js("App.unduhan(" + p + ")"); } })
+                if (u.ambil(b.getString("apk"), b.getString("sha256"), f, new Unduh.Lapor() { public void maju(int p) { lapor(p); } })
                     && !up.check(f).has("error")) {
-                    if (unduh == u) { unduh = null; js("App.unduhan(101)"); up.install(f); }
+                    if (unduh == u) { unduh = null; lapor(101); up.install(f); }
                     return;
                 }
             } catch (Exception e) { /* tampil sebagai gagal */ }
-            if (unduh == u) { unduh = null; js("App.unduhan(-1)"); }
+            if (unduh == u) { unduh = null; lapor(-1); }
         }}).start();
     }
 
@@ -245,7 +283,63 @@ public class MainActivity extends Activity {
         return null;
     }
 
-    private void stopServer() { if (server != null) { server.stop(); server = null; } }
+    /** Halaman HP baru hidup setelah ada HP yang disambungkan, dan hanya selama KanalKu tampil di TV. */
+    private synchronized boolean hidupkan(boolean paksa) throws IOException {
+        if (!status.fitur("hp") || !paksa && kendali.jumlah() == 0) { stopServer(); return false; }
+        if (server == null) server = new PhoneServer(core, kendali, asset("hp.html"), new PhoneServer.YouTubeTitles(feed),
+            new Runnable() { public void run() { js("App.refresh()"); } }, new Updates(), new Tv());
+        return server.start() > 0;
+    }
+
+    private void hidupkanNanti() {
+        pool.execute(new Runnable() { public void run() { try { if (aktif) hidupkan(false); } catch (IOException e) { /* coba lagi saat dibuka berikutnya */ } } });
+    }
+
+    /** Perintah dari HP, diteruskan ke halaman TV. */
+    class Tv implements PhoneServer.Tv {
+        /** Menunggu halaman TV selesai menjalankannya, supaya HP langsung menerima keadaan yang baru. */
+        public void perintah(final JSONObject o) {
+            final java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1);
+            runOnUiThread(new Runnable() { public void run() {
+                if (web == null) { l.countDown(); return; }
+                if (o.optString("a").equals("atur")) warnai(core.opt("tema"));
+                web.evaluateJavascript("window.App&&App.hp(" + o + ")", new android.webkit.ValueCallback<String>() { public void onReceiveValue(String v) { l.countDown(); } });
+            }});
+            try { l.await(1500, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (InterruptedException e) { /* pakai keadaan terakhir */ }
+        }
+
+        public JSONObject keadaan() throws org.json.JSONException { return new JSONObject(layar); }
+
+        public JSONObject update(String apa) throws org.json.JSONException {
+            final Updates up = new Updates();
+            JSONObject b = status.baru(kode());
+            if (apa.equals("unduh") && b != null && unduh == null) { maju = 0; unduhBaru(); }
+            if (apa.equals("batal")) { Unduh u = unduh; unduh = null; maju = -2; if (u != null) u.batalkan(); }
+            if (apa.equals("pasang")) ulangPasang();
+            return new JSONObject().put("ver", up.version()).put("baru", b == null ? "" : b.optString("nama")).put("isi", b == null || b.optJSONArray("isi") == null ? new org.json.JSONArray() : b.optJSONArray("isi")).put("maju", maju);
+        }
+
+        public org.json.JSONArray daftar() throws org.json.JSONException {
+            org.json.JSONArray a = kanal.semua();
+            for (int i = 0; i < a.length(); i++) { String c = feed.cachedIcon(a.getJSONObject(i).getString("id"), System.currentTimeMillis()); if (c != null) a.getJSONObject(i).put("icon", c); }
+            return a;
+        }
+
+        public byte[] ikon(String nama) throws IOException { return asset("ikon" + nama + ".png"); }
+
+        public void tersambung() { js("App.sambung()"); }
+    }
+
+    private void ulangPasang() {
+        pool.execute(new Runnable() { public void run() {
+            Updates u = new Updates();
+            File f = u.berkas();
+            try { if (f.exists() && !u.check(f).has("error")) { u.install(f); return; } } catch (Exception e) { /* unduh ulang */ }
+            unduhBaru();
+        }});
+    }
+
+    private synchronized void stopServer() { if (server != null) { server.stop(); server = null; } }
 
     class Bridge {
         @JavascriptInterface public String call(String k, String cmd, String a, String b) {
@@ -254,10 +348,18 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Ikon kanal di daftar orang tua dan di Tambah kanal diminta bersama, 50 sekali jalan. */
+    private java.util.List<String> semuaId() {
+        java.util.List<String> r = core.ids();
+        for (String x : kanal.ids()) if (!r.contains(x)) r.add(x);
+        return r;
+    }
+
     private synchronized String run(String cmd, String a, String b) throws Exception {
         final Updates up = new Updates();
-        if (cmd.equals("state")) return new JSONObject().put("items", core.items()).put("blokir", core.idBlokir()).put("left", core.left()).put("total", core.total()).put("limit", core.limitMin()).put("bed", core.bed()).put("lemah", core.lemah()).put("anim", core.anim()).put("cc", core.opt("cc")).put("vol", core.opt("vol")).put("tema", core.opt("tema")).put("hasPin", core.hasPin()).put("setuju", core.setuju()).put("sleep", core.sleeping()).put("layanan", status.isi(System.currentTimeMillis(), kode(), hari())).put("tunggu", up.tunggu()).put("boleh", up.boleh()).put("lama", Build.VERSION.SDK_INT < 26).put("depan", aktif).put("ver", new Updates().version() + (pribadi() ? " (pribadi)" : "")).toString();
+        if (cmd.equals("state")) return new JSONObject().put("items", core.tampilan()).put("blokir", core.idBlokir()).put("larang", status.videoLarang()).put("left", core.left()).put("total", core.total()).put("limit", core.limitMin()).put("bed", core.bed()).put("lemah", core.lemah()).put("anim", core.anim() && status.fitur("anim")).put("cc", core.opt("cc")).put("vol", core.opt("vol")).put("tema", core.opt("tema")).put("baru12", core.baru12()).put("hasPin", core.hasPin()).put("hp", status.fitur("hp") ? kendali.jumlah() : 0).put("akhir", core.diakhiri()).put("setuju", core.setuju()).put("sleep", core.sleeping()).put("layanan", status.isi(System.currentTimeMillis(), kode(), hari())).put("tunggu", up.tunggu()).put("boleh", up.boleh()).put("lama", Build.VERSION.SDK_INT < 26).put("depan", aktif).put("lanjutan", lanjutan).put("ver", new Updates().version() + (pribadi() ? " (pribadi)" : "")).toString();
         if (cmd.equals("tick")) { long l = core.tick(Integer.parseInt(a)); return core.sleeping() ? "0" : String.valueOf(l); }
+        if (cmd.equals("habis")) return core.habis() ? "1" : "0";
         if (cmd.equals("limit")) { core.setLimit(Integer.parseInt(a)); return "true"; }
         if (cmd.equals("addTime")) { core.addTime(Integer.parseInt(a)); return "true"; }
         if (cmd.equals("remove")) { core.remove(a); return "true"; }
@@ -272,13 +374,18 @@ public class MainActivity extends Activity {
         }
         if (cmd.equals("tambah")) {
             JSONObject o = new JSONObject(b);
-            if (!a.matches("UU[\\w-]{22}") || !feed.lolos(a)) return "false";
+            if (!a.matches("UU[\\w-]{22}") || !feed.lolos(a) || core.dilarang(a)) return "false";
             String t = o.optString("title").trim();
             boolean ok = core.add("list", a, t.isEmpty() ? "Kanal" : t.length() > 90 ? t.substring(0, 90) : t, "");
             feed.icon(a, o.optString("icon"), System.currentTimeMillis());
             return String.valueOf(ok);
         }
-        if (cmd.equals("tampil")) return String.valueOf(core.tampil(a, b.equals("1")));
+        if (cmd.equals("daftar")) return new JSONObject().put("kanal", kanal.semua()).put("sisa", feed.sisaLuas()).toString();
+        if (cmd.equals("kenal")) { core.kenal(); return "true"; }
+        if (cmd.equals("tampil")) {
+            if (a.isEmpty()) store.put("pilih0", "");
+            return String.valueOf(core.tampil(a, b.equals("1")) || core.tampilPilihan(a, b.equals("1")));
+        }
         if (cmd.equals("blokir")) { JSONObject o = new JSONObject(b); return String.valueOf(core.blokir(a, o.optString("title"), o.optString("kanal"))); }
         if (cmd.equals("buka")) { core.bukaBlokir(a); return "true"; }
         if (cmd.equals("blokiran")) {
@@ -293,17 +400,19 @@ public class MainActivity extends Activity {
         if (cmd.equals("last")) return core.last(a);
         if (cmd.equals("anim")) { core.setAnim(a.equals("1")); return "true"; }
         if (cmd.equals("check")) return new JSONObject().put("ok", core.check(a)).put("wait", core.lockedFor()).toString();
-        if (cmd.equals("setPin")) return String.valueOf(core.setPin(a, b));
+        if (cmd.equals("setPin")) { boolean ok = core.setPin(a, b); if (ok) kendali.putuskan(""); return String.valueOf(ok); }
         if (cmd.equals("teks")) return status.teks(a, System.currentTimeMillis());
         if (cmd.equals("cek")) {
             if ("1".equals(a)) status.minta();
             pool.execute(new Runnable() { public void run() {
                 long t = System.currentTimeMillis();
                 status.cek(t);
-                feed.atur(kanal, status.luas(), status.batasLuas()); feed.jatah(status.batasBuka(), status.batasLain(), status.jamSimpan());
+                terapkan();
+                hidupkanNanti();
                 js("App.layanan()");
                 if (!pribadi()) hadir.lapor(hari(), t);
                 kanal.segarkan(t, status);
+                core.awal(kanal.awal());
             }});
             return "true";
         }
@@ -312,17 +421,9 @@ public class MainActivity extends Activity {
         if (cmd.equals("unduh")) { unduhBaru(); return "true"; }
         if (cmd.equals("izin")) { runOnUiThread(new Runnable() { public void run() { new Updates().bukaIzin(); }}); return "true"; }
         if (cmd.equals("tungguBatal")) { store.put("tunggu", ""); return "true"; }
-        if (cmd.equals("pasang")) {
-            pool.execute(new Runnable() { public void run() {
-                Updates u = new Updates();
-                File f = u.berkas();
-                try { if (f.exists() && !u.check(f).has("error")) { u.install(f); return; } } catch (Exception e) { /* unduh ulang */ }
-                unduhBaru();
-            }});
-            return "true";
-        }
-        if (cmd.equals("unduhBatal")) { Unduh u = unduh; unduh = null; if (u != null) u.batalkan(); return "true"; }
-        if (cmd.equals("opt")) { core.setOpt(a, Integer.parseInt(b)); if (a.equals("tema")) runOnUiThread(new Runnable() { public void run() { warnai(core.opt("tema") == 1); } }); return "true"; }
+        if (cmd.equals("pasang")) { ulangPasang(); return "true"; }
+        if (cmd.equals("unduhBatal")) { Unduh u = unduh; unduh = null; maju = -2; if (u != null) u.batalkan(); return "true"; }
+        if (cmd.equals("opt")) { core.setOpt(a, Integer.parseInt(b)); if (a.equals("tema")) runOnUiThread(new Runnable() { public void run() { warnai(core.opt("tema")); } }); return "true"; }
         if (cmd.equals("nyala")) {
             final boolean n = "1".equals(a);
             runOnUiThread(new Runnable() { public void run() {
@@ -336,7 +437,7 @@ public class MainActivity extends Activity {
             String c = feed.cachedIcon(id, System.currentTimeMillis());
             if (c != null) return c;
             pool.execute(new Runnable() { public void run() {
-                js("App.icon(" + JSONObject.quote(id) + "," + JSONObject.quote(feed.loadIcon(id, core.ids(), System.currentTimeMillis())) + ")");
+                js("App.icon(" + JSONObject.quote(id) + "," + JSONObject.quote(feed.loadIcon(id, semuaId(), System.currentTimeMillis())) + ")");
             }});
             return "";
         }
@@ -357,14 +458,16 @@ public class MainActivity extends Activity {
             }});
             return "";
         }
+        if (cmd.equals("tv")) { layar = a; return "true"; }
+        if (cmd.equals("akhir")) { core.akhiri(a.equals("1")); return "true"; }
+        if (cmd.equals("hp")) { if (a.equals("putus1")) kendali.putus(b); if (a.equals("putus")) { kendali.putuskan(""); if (!b.equals("1")) hidupkan(false); } return kendali.daftar("").toString(); }
         if (cmd.equals("phoneOn")) {
             String ip = ip();
-            if (ip == null) return "";
-            if (server == null) server = new PhoneServer(core, asset("hp.html"), new PhoneServer.YouTubeTitles(feed),
-                new Runnable() { public void run() { js("App.refresh()"); } }, new Updates());
-            return "http://" + ip + ":" + server.start();
+            if (!status.fitur("hp")) return "mati";
+            if (ip == null || !hidupkan(true)) return "";
+            return "http://" + ip + ":" + server.start() + "/#" + kendali.kodeBaru();
         }
-        if (cmd.equals("phoneOff")) { stopServer(); return "true"; }
+        if (cmd.equals("phoneOff")) { kendali.tutupKode(); hidupkan(false); return "true"; }
         if (cmd.equals("exit")) {
             runOnUiThread(new Runnable() { public void run() { finish(); } });
             return "true";
@@ -422,6 +525,7 @@ public class MainActivity extends Activity {
 
         @SuppressWarnings("deprecation")
         public void install(File f) {
+            maju = 101;
             PackageInfo p = getPackageManager().getPackageArchiveInfo(f.getPath(), 0);
             if (!boleh() && p != null) {
                 store.put("tunggu", p.versionCode + " " + String.valueOf(p.versionName).replace(" ", "") + " " + System.currentTimeMillis());
@@ -453,7 +557,7 @@ public class MainActivity extends Activity {
                 f.setReadable(true, false);
                 i.setDataAndType(Build.VERSION.SDK_INT >= 24 ? ApkProvider.URI : Uri.fromFile(f), "application/vnd.android.package-archive");
                 aman.run(); // Android menutup aplikasi saat memasang; itu bukan tanda perangkatnya tidak kuat.
-                try { startActivity(i); } catch (RuntimeException e) { js("App.status('Pemasang Android tidak bisa dibuka di perangkat ini.');App.unduhan(102)"); }
+                try { startActivity(i); } catch (RuntimeException e) { js("App.status('Pemasang Android tidak bisa dibuka di perangkat ini.')"); lapor(102); }
             }}, server != null ? 1500 : 300); // Halaman HP perlu waktu untuk menerima jawabannya.
         }
     }
@@ -496,10 +600,45 @@ public class MainActivity extends Activity {
     @Override protected void onStop() {
         super.onStop();
         if (web == null) return;
-        web.evaluateJavascript("window.App&&App.pause()", null);
+        final android.graphics.Bitmap f = foto;
+        foto = null;
+        web.evaluateJavascript("window.App&&App.pause()", new android.webkit.ValueCallback<String>() { public void onReceiveValue(String v) {
+            if (!aktif && web != null && "1".equals(v)) tutupi(f);
+        }});
         stopServer();
         web.onPause();
         aman.run();
+    }
+
+    /** Gambar layar terakhir. Android membuang gambar WebView di latar belakang, jadi saat kembali gambar ini menutupi sampai WebView selesai menggambar ulang. */
+    private android.graphics.Bitmap foto;
+    private android.widget.ImageView tirai;
+
+    private void ambilFoto() {
+        foto = null;
+        if (Build.VERSION.SDK_INT < 26 || web == null || core.lemah() || root.getWidth() <= root.getHeight()) return;
+        try {
+            final android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(root.getWidth(), root.getHeight(), android.graphics.Bitmap.Config.RGB_565);
+            android.view.PixelCopy.request(getWindow(), b, new android.view.PixelCopy.OnPixelCopyFinishedListener() {
+                public void onPixelCopyFinished(int hasil) { if (hasil == android.view.PixelCopy.SUCCESS && !aktif) foto = b; }
+            }, utas);
+        } catch (RuntimeException e) { /* tanpa gambar penutup */ } catch (OutOfMemoryError e) { /* RAM sempit: tanpa gambar penutup */ }
+    }
+    private void tutupi(android.graphics.Bitmap b) {
+        bukaTirai();
+        if (b == null) return;
+        tirai = new android.widget.ImageView(this);
+        tirai.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+        tirai.setImageBitmap(b);
+        root.addView(tirai, new FrameLayout.LayoutParams(-1, -1));
+    }
+    private void bukaTirai() { if (tirai != null) { root.removeView(tirai); tirai = null; } }
+    private void bukaTiraiNanti() {
+        if (tirai == null) return;
+        final android.widget.ImageView t = tirai;
+        final Runnable buka = new Runnable() { public void run() { if (tirai == t) bukaTirai(); } };
+        utas.postDelayed(buka, 1200); // Cadangan bila WebView tidak pernah mengabari.
+        web.postVisualStateCallback(1, new WebView.VisualStateCallback() { public void onComplete(long id) { utas.postDelayed(buka, 150); } });
     }
     // RAM hampir habis: pemutar yang sedang tidak dipakai dibuang dulu.
     @Override public void onTrimMemory(int level) {
@@ -508,16 +647,24 @@ public class MainActivity extends Activity {
     }
     @Override protected void onStart() {
         super.onStart();
+        if (web == null && perluWeb) { perluWeb = false; lanjutan = true; buatWeb(getSharedPreferences("layar", MODE_PRIVATE)); return; }
         if (web == null) return;
         web.onResume();
-        web.evaluateJavascript("window.App&&App.cek()", null);
+        web.evaluateJavascript("window.App&&App.bangun()", null);
+        bukaTiraiNanti();
     }
     // Kembali dari pengaturan izin: update yang tadi menunggu dilanjutkan. Di TV pengaturannya hanya panel di samping, jadi onStart tidak dipanggil.
     @Override protected void onResume() {
         super.onResume();
         aktif = true;
-        if (web != null) web.evaluateJavascript("window.App&&App.lanjut()", null);
+        hidupkanNanti();
+        if (web != null) web.evaluateJavascript("window.App&&App.lanjut();window.App&&App.tenang&&App.tenang(0)", null);
     }
-    @Override protected void onPause() { aktif = false; super.onPause(); }
+    @Override protected void onPause() {
+        aktif = false;
+        ambilFoto();
+        if (web != null) web.evaluateJavascript("window.App&&App.tenang&&App.tenang(1)", null);
+        super.onPause();
+    }
     @Override protected void onDestroy() { utas.removeCallbacksAndMessages(null); pool.shutdownNow(); stopServer(); if (web != null) web.destroy(); super.onDestroy(); }
 }

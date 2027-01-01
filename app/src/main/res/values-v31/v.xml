@@ -9,4 +9,12 @@
         <item name="android:windowBackground">@color/pink</item>
         <item name="android:windowSplashScreenBackground">@color/pink</item>
     </style>
+    <style name="AppDino" parent="App">
+        <item name="android:windowBackground">@color/dino</item>
+        <item name="android:windowSplashScreenBackground">@color/dino</item>
+    </style>
+    <style name="AppIstana" parent="App">
+        <item name="android:windowBackground">@color/istana</item>
+        <item name="android:windowSplashScreenBackground">@color/istana</item>
+    </style>
 </resources>

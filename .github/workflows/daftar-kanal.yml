@@ -11,6 +11,8 @@ on:
         options:
           - Tambah atau ubah
           - Hapus
+          - Jadikan kanal awal
+          - Keluarkan dari kanal awal
         default: Tambah atau ubah
       kanal:
         description: 'Tautan kanal atau nama @. Beberapa sekaligus: @satu=Nama Satu, @dua=Nama Dua'
@@ -29,6 +31,9 @@ on:
           - Ya, resmi
           - Belum yakin
         default: Ya, resmi
+      urutan:
+        description: Nomor urut di daftar, mulai dari 1. Kosong berarti tetap, atau paling bawah untuk kanal baru
+        type: string
 
 permissions:
   contents: write
@@ -49,6 +54,7 @@ jobs:
           NAMA: ${{ inputs.nama }}
           KATA: ${{ inputs.kata }}
           RESMI: ${{ inputs.resmi }}
+          URUTAN: ${{ inputs.urutan }}
         run: python3 alat/kanal.py
       - name: Simpan
         run: |

@@ -31,7 +31,7 @@ public class Core {
         this.s = s; this.c = c;
         String ver = s.get("ver");
         // Pemasangan baru: 30 kanal bawaan belum tampil sampai orang tua memilihnya.
-        if (ver == null && s.get("items") == null) { s.put("items", starter(true)); s.put("ver", "7"); }
+        if (ver == null && s.get("items") == null) { s.put("items", starter(true)); s.put("ver", "7"); s.put("kenal", "1.2"); }
         else if (!"3".equals(ver) && !"4".equals(ver) && !"5".equals(ver) && !"6".equals(ver) && !"7".equals(ver)) {
             JSONArray old = s.get("items") == null ? new JSONArray() : items();
             s.put("items", starter(false));
@@ -79,12 +79,22 @@ public class Core {
         return true;
     }
 
+    /** Hanya dipanggil setelah PIN lama terbukti. */
+    synchronized boolean pinBaru(String pin) { if (!pin.matches("[0-9]{4}")) return false; s.put("pin3", pin); return true; }
+    /** Untuk membuka menu di TV dari HP yang sudah memasukkan PIN. */
+    synchronized String pin() { return s.get("pin3"); }
+
     public synchronized long lockedFor() { return Math.max(0, (num("lockUntil", 0) - c.now() + 999) / 1000); }
 
-    /** Lima kali salah = terkunci 60 detik. */
-    public synchronized boolean check(String pin) {
+    /** Pemeriksa PIN tanpa menerima PIN-nya, dipakai untuk bukti dari HP. */
+    public interface Bukti { boolean cocok(String pin); }
+
+    public synchronized boolean check(final String pin) { return buktikan(new Bukti() { public boolean cocok(String x) { return x.equals(pin); } }); }
+
+    /** Lima kali salah = terkunci 60 detik. Hitungannya sama untuk TV dan HP. */
+    public synchronized boolean buktikan(Bukti b) {
         if (!hasPin() || lockedFor() > 0) return false;
-        if (s.get("pin3").equals(pin)) { s.put("fails", "0"); return true; }
+        if (b.cocok(s.get("pin3"))) { s.put("fails", "0"); return true; }
         long f = num("fails", 0) + 1;
         if (f >= 5) { s.put("lockUntil", String.valueOf(c.now() + 60000)); f = 0; }
         s.put("fails", String.valueOf(f));
@@ -124,7 +134,7 @@ public class Core {
     /** Versi 1.0 menyimpannya sebagai jam (19, 20, 21). */
     public synchronized int bed() { int b = (int) num("bed", 0); return b < 24 ? b * 60 : b; }
 
-    public synchronized void setBed(int menit) { s.put("bed", String.valueOf(menit >= 18 * 60 && menit < 24 * 60 ? menit : 0)); }
+    public synchronized void setBed(int menit) { s.put("bed", String.valueOf(menit >= 18 * 60 && menit < 24 * 60 ? menit : 0)); s.put("awake", "0"); }
 
     public synchronized boolean sleeping() {
         int b = bed(), m = c.menit();
@@ -135,9 +145,33 @@ public class Core {
     public synchronized void addTime(int min) {
         roll();
         long over = Math.max(0, num("used", 0) - limitMin() * 60L - num("extra", 0));
-        s.put("awake", String.valueOf(c.now() + Math.max(0, min) * 60000L));
+        // Hanya saat sudah masuk jam tidur. Tambahan waktu sebelumnya tidak memundurkan jam tidur.
+        if (sleeping()) s.put("awake", String.valueOf(c.now() + Math.max(0, min) * 60000L));
         s.put("extra", String.valueOf(num("extra", 0) + over + Math.max(0, min) * 60L));
     }
+
+    /** Dari HP: menambah atau mengurangi waktu hari ini. Paling sedikit menjadi habis. */
+    public synchronized void ubahWaktu(int min) {
+        if (min >= 0) { addTime(min); return; }
+        roll();
+        if (limitMin() > 0) s.put("extra", String.valueOf(Math.max(num("used", 0) - limitMin() * 60L, num("extra", 0) + min * 60L)));
+    }
+
+    /** Dari HP: sisa waktu hari ini digeser langsung ke menit yang dipilih, paling banyak sebesar waktu nonton per hari. */
+    public synchronized void aturSisa(int min) {
+        long dulu = left(), baru = Math.max(0, Math.min(limitMin(), min)) * 60L;
+        if (dulu < 0) return;
+        s.put("extra", String.valueOf(num("used", 0) + baru - limitMin() * 60L));
+        if (baru > 0 && sleeping()) s.put("awake", String.valueOf(c.now() + baru * 1000L));
+        if (baru > dulu) akhiri(false);
+    }
+
+    /** Orang tua mengakhiri tontonan dari HP. Berlaku sampai dibuka lagi dengan PIN, atau sampai hari berganti. */
+    public synchronized boolean diakhiri() { return c.day().equals(s.get("akhir")); }
+    public synchronized void akhiri(boolean on) { s.put("akhir", on ? c.day() : ""); }
+
+    /** Jam tidur sudah lewat, waktunya habis, atau diakhiri orang tua. */
+    public synchronized boolean habis() { return sleeping() || left() == 0 || diakhiri(); }
 
     // ---- Daftar tontonan ----
     private static final Pattern VIDEO = Pattern.compile(
@@ -176,12 +210,16 @@ public class Core {
     }
 
     // ---- Pilihan pemutar: cc = subtitle (0/1), vol = volume (0-100),
-    // tema = tampilan (0 luar angkasa, 1 taman bunga) ----
+    // tema = 0 luar angkasa, 1 taman bunga, 2 dunia dino, 3 istana putri. Tiap tema punya satu karakter ----
     public synchronized int opt(String k) { return (int) num("opt:" + k, k.equals("vol") ? 100 : 0); }
     public synchronized void setOpt(String k, int v) {
-        int max = k.equals("cc") || k.equals("tema") ? 1 : k.equals("vol") ? 100 : -1;
+        int max = k.equals("cc") ? 1 : k.equals("tema") ? 3 : k.equals("vol") ? 100 : -1;
         if (max > 0) s.put("opt:" + k, String.valueOf(Math.max(0, Math.min(max, v))));
     }
+
+    // ---- Layar "Yang baru di 1.2", sekali saja dan hanya untuk yang memperbarui dari versi lama ----
+    public synchronized boolean baru12() { return s.get("kenal") == null; }
+    public synchronized void kenal() { s.put("kenal", "1.2"); }
 
     // ---- Latar bergerak ----
     /** Tanpa pilihan orang tua, latar hanya bergerak di perangkat yang kuat. */
@@ -204,6 +242,7 @@ public class Core {
 
     /** Mengembalikan false bila sudah ada. */
     public synchronized boolean add(String type, String id, String title, String thumb) {
+        if (dilarang(id)) return false;
         try {
             JSONArray a = items();
             for (int i = 0; i < a.length(); i++) {
@@ -293,15 +332,91 @@ public class Core {
         } catch (JSONException e) { throw new RuntimeException(e); }
     }
 
+    /** Mengurutkan kanal yang tampil sesuai urutan ids. Yang tersembunyi tetap di belakang. */
+    public synchronized void urutkan(java.util.List<String> ids) throws JSONException {
+        JSONArray a = items(), r = new JSONArray();
+        java.util.Map<String, JSONObject> m = new java.util.LinkedHashMap<String, JSONObject>();
+        for (int i = 0; i < a.length(); i++) if (!a.getJSONObject(i).optBoolean("sembunyi")) m.put(a.getJSONObject(i).getString("id"), a.getJSONObject(i));
+        for (String x : ids) if (m.containsKey(x)) r.put(m.remove(x));
+        for (JSONObject x : m.values()) r.put(x);
+        for (int i = 0; i < a.length(); i++) if (a.getJSONObject(i).optBoolean("sembunyi")) r.put(a.get(i));
+        s.put("items", r.toString());
+    }
+
     /** Kanal bawaan hanya disembunyikan; tontonan tambahan benar-benar dihapus. */
     public synchronized void remove(String id) {
         if (bawaan(id)) { tampil(id, false); return; }
         try {
+            if (!ids().contains(id)) { tampilPilihan(id, false); return; }
             JSONArray a = items(), b = new JSONArray();
             for (int i = 0; i < a.length(); i++)
                 if (!a.getJSONObject(i).getString("id").equals(id)) b.put(a.getJSONObject(i));
             s.put("items", b.toString());
         } catch (JSONException e) { throw new RuntimeException(e); }
+    }
+
+    /** Susunan kanal awal dari GitHub, hanya sebelum orang tua menyetujui dan memilih kanal. {id, nama} per baris. */
+    public synchronized void awal(java.util.List<String[]> l) {
+        if (l.isEmpty() || setuju() || hasPin()) return;
+        try {
+            JSONArray a = items(), b = new JSONArray();
+            for (int i = 0; i < a.length(); i++) if (!a.getJSONObject(i).optBoolean("sembunyi")) return;
+            for (String[] x : l) b.put(bawaan(new String[]{x[0].substring(2), x[1]}, true));
+            s.put("items", b.toString());
+        } catch (JSONException e) { /* tetap memakai bawaan aplikasi */ }
+    }
+
+    // ---- Blokir darurat dan kanal pilihan dari GitHub (Status). Pilihan orang tua yang tersimpan tidak ikut diubah. ----
+    private java.util.Set<String> larang = new java.util.HashSet<String>();
+    private JSONArray pilihan = new JSONArray();
+
+    /** larang = kanal (UU...) dan video yang diblokir. pilihan = [{id, title, ikon}], paling atas di halaman utama. */
+    public synchronized void jarakJauh(java.util.Set<String> larang, JSONArray pilihan) { this.larang = larang; this.pilihan = pilihan; }
+
+    public synchronized boolean dilarang(String id) { return larang.contains(id) || id.startsWith("UULF") && larang.contains("UU" + id.substring(4)); }
+
+    private boolean pilihanMati(String id) { return (" " + s.get("pilih0") + " ").contains(" " + id + " "); }
+
+    /** Orang tua menyembunyikan atau menampilkan kanal pilihan. false bila bukan kanal pilihan. */
+    public synchronized boolean tampilPilihan(String id, boolean on) throws JSONException {
+        boolean ada = false;
+        for (int i = 0; i < pilihan.length(); i++) ada |= pilihan.getJSONObject(i).getString("id").equals(id);
+        if (!ada) return false;
+        StringBuilder b = new StringBuilder();
+        for (String x : String.valueOf(s.get("pilih0")).split(" ")) if (x.length() > 11 && !x.equals(id)) b.append(b.length() == 0 ? "" : " ").append(x);
+        if (!on) b.append(b.length() == 0 ? "" : " ").append(id);
+        s.put("pilih0", b.toString());
+        return true;
+    }
+
+    /** Daftar untuk layar: kanal pilihan di depan, yang diblokir dari GitHub dibuang. */
+    public synchronized JSONArray tampilan() {
+        JSONArray a = items(), r = new JSONArray();
+        try {
+            java.util.Map<String, JSONObject> punya = new java.util.HashMap<String, JSONObject>();
+            boolean siap = false;
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.getJSONObject(i);
+                punya.put(o.getString("id"), o);
+                siap |= !o.optBoolean("sembunyi");
+            }
+            java.util.Set<String> ada = new java.util.HashSet<String>();
+            // Saat pertama dipasang, orang tua memilih kanalnya sendiri dulu.
+            for (int i = 0; siap && i < pilihan.length(); i++) {
+                JSONObject p = pilihan.getJSONObject(i), o = punya.get(p.getString("id"));
+                String id = p.getString("id");
+                if (dilarang(id) || dilarang(p.optString("ikon")) || !ada.add(id)) continue;
+                // Kanal yang sudah ada di daftar orang tua mengikuti pilihan mereka, dan tidak tampil dua kali.
+                JSONObject x = o != null ? new JSONObject(o.toString()) : new JSONObject().put("type", "list").put("id", id).put("title", p.getString("title")).put("thumb", "");
+                if (o == null && pilihanMati(id)) x.put("sembunyi", true);
+                r.put(x.put("ikon", p.optString("ikon")).put("pilihan", true));
+            }
+            for (int i = 0; i < a.length(); i++) {
+                String id = a.getJSONObject(i).getString("id");
+                if (!ada.contains(id) && !dilarang(id)) r.put(a.get(i));
+            }
+            return r;
+        } catch (JSONException e) { return a; }
     }
 
     // ---- Lanjutkan menonton ----
@@ -316,38 +431,43 @@ public class Core {
 
     /** 30 kanal pilihan orang tua, sesuai urutan di halaman depan. */
     private static final String[][] CHANNELS = {
+        {"qjySA1xjDeJXXFrFgOiihQ", "Bing"},
         {"HzkGRP2y-3QJQWzVkHNGgg", "Riko The Series"},
         {"V2jNjJEtO0Hr3b1Es3xPJg", "Nussa"},
-        {"Fjhhxye7eGjWXHfvQIAH0Q", "Omar & Hana"},
-        {"G1ziXB8Sk-soy8wcx1kAGA", "KABI"},
-        {"aOx8yridM7ScMmdMKLxWGA", "Hafiz & Hafizah"},
-        {"oYh-X5duMgdW9-Y_EMtujg", "JunyTony"},
-        {"mPQg5UG8YpnkdeixjgwKsg", "Domikado"},
         {"dd9POu1PHwW7k8oiuWPweQ", "Kinderflix"},
-        {"qjySA1xjDeJXXFrFgOiihQ", "Bing"},
         {"IOO268dRFA8Gae-ksXrpvw", "Blippi"},
-        {"wAvDg6rCh6LMNUh6cZSk8A", "Yufid Kids"},
-        {"aMrqakJglh9VQItR50pQwA", "Dongeng Kita"},
-        {"RYSgpMg1QwAPIGcWps0kJw", "Syamil Dodo"},
-        {"G9eNeLwgczW2cI1X51y1fw", "Diva The Series"},
-        {"MTkiQTmwbAqZtUDpyXqs2A", "Kastari Sentra"},
-        {"4aA3ynqA-96tIFzyx3SRZg", "Robocar Poli"},
+        {"G2CL6EUjG8TVT1Tpl9nJdg", "Ms Rachel"},
+        {"Fjhhxye7eGjWXHfvQIAH0Q", "Omar & Hana"},
+        {"MoDJvH7Dput6rWdurkNZRg", "Minivila"},
+        {"mWO8UBYtkmbUI_kQIduOQg", "Pororo"},
         {"UaZwCnn6Z-16BmkKngSs0g", "Tayo"},
         {"5v3gjCQLFeg8eBXO7ShdpQ", "BabyBus"},
-        {"7GZguUCh8gdEs-VKhWqkWA", "Riri"},
-        {"Tu0mh8zi8kb5V_9E1y2FCQ", "Shimajiro"},
-        {"7YHMGElI5sFPtx4fW19pvA", "Uwa and Friends"},
-        {"5Tg_aUYKBtpnGipTVqDDuQ", "Baba Lili Tata"},
-        {"KTVJSs20FKNkhEfvGumzuw", "Cocobi"},
-        {"C-Z1Qiy8F1HiEDfoH1hgHQ", "Pocoyo"},
-        {"mWO8UBYtkmbUI_kQIduOQg", "Pororo"},
         {"XwsMF9YYVHiTaIDKyHV8bw", "Baby Shark"},
-        {"nImJ6VETEXrs7I6XANukGQ", "Super Wings"},
+        {"G1ziXB8Sk-soy8wcx1kAGA", "KABI"},
+        {"wAvDg6rCh6LMNUh6cZSk8A", "Yufid Kids"},
+        {"dQae5ByavDzmFFt-BbuXuQ", "Rodja Ceria"},
+        {"aOx8yridM7ScMmdMKLxWGA", "Hafiz & Hafizah"},
+        {"YmUY_xLf1hiMEHvFrbcajA", "Sarah Playschool"},
+        {"S8fPh9NsZbNO6bOUzojhjg", "Winikidi"},
+        {"Xns7yQ3LRweX5EbxJ7Qs0g", "Jalan Sesama"},
+        {"G9eNeLwgczW2cI1X51y1fw", "Diva The Series"},
+        {"TyyNmUWA4tDaipkUwbX0xA", "WakaKibo Kids"},
+        {"Tu0mh8zi8kb5V_9E1y2FCQ", "Shimajiro"},
+        {"PlwvN0w4qFSP1FllALB92w", "Numberblocks"},
+        {"VzLLZkDuFGAE2BGdBuBNBg", "Bluey"},
+        {"khrIdBSuQCNSZxIqdLl_lA", "PAW Patrol"},
         {"6aqjgudZf5zpVx9-58SvDg", "Polisi Labrador"},
         {"ThGxJL5WSueW8Y3kA2qBNA", "Leo si Truk"},
-        {"XVCgDuD_QCkI7gTKU7-tpg", "Nat Geo Kids"}};
+        {"5Tg_aUYKBtpnGipTVqDDuQ", "Baba Lili Tata"},
+        {"hmxIPmTY59W9qJ936uGelg", "BabyZu"},
+        {"_xQFGYS4Z2XBZWyxpCEhRQ", "Morphle"}};
 
-    /** Kanal bawaan sudah diperiksa orang, jadi selalu berlabel "Untuk anak". */
+    /** Kanal bawaan yang hanya sebagian videonya ditandai untuk anak. */
+    private static final java.util.Set<String> CEK = new java.util.HashSet<String>(java.util.Arrays.asList("UUV2jNjJEtO0Hr3b1Es3xPJg"));
+
+    /** Kanal bawaan yang sudah diperiksa dan berlabel "Untuk anak". */
+    static boolean anak(String id) { return bawaan(id) && !CEK.contains(id); }
+
     static boolean bawaan(String id) {
         for (String[] x : CHANNELS) if (("UU" + x[0]).equals(id)) return true;
         return false;

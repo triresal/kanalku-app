@@ -141,9 +141,17 @@ public class Status {
     // ---- Pesan untuk orang tua: 8 terakhir yang masih berlaku, 2 per halaman ----
     private boolean dibaca(String id) { return (" " + s.get("kbBaca") + " ").contains(" " + id + " "); }
 
+    /** Pesan yang dibawa aplikasi (assets/pesan.json), tampil sesudah pesan dari GitHub. */
+    private JSONArray bawaan = new JSONArray();
+    public synchronized void bawaan(JSONArray a) { bawaan = a; }
+    /** Pesan khusus 1.1, tidak ditampilkan lagi di versi ini. */
+    private static final java.util.List<String> LAMA = java.util.Arrays.asList("m261229130417", "m261229130401", "m261229130348");
+
     public synchronized JSONArray pesanan(String hari) throws JSONException {
-        JSONArray a = kabar.optJSONArray("kabar"), r = new JSONArray();
-        for (int i = 0; a != null && i < a.length() && r.length() < 8; i++) {
+        JSONArray k = kabar.optJSONArray("kabar"), a = new JSONArray(), r = new JSONArray();
+        for (int i = 0; k != null && i < k.length(); i++) if (k.optJSONObject(i) != null && !LAMA.contains(k.optJSONObject(i).optString("id"))) a.put(k.get(i));
+        for (int i = 0; i < bawaan.length(); i++) a.put(bawaan.get(i));
+        for (int i = 0; i < a.length() && r.length() < 8; i++) {
             JSONObject x = a.optJSONObject(i);
             if (x == null || !x.optString("id").matches("[\\w-]{1,24}") || x.optString("judul").trim().isEmpty()) continue;
             if (!x.optString("sampai").isEmpty() && hari.compareTo(x.optString("sampai")) > 0) continue;
@@ -175,6 +183,39 @@ public class Status {
     public synchronized int batasLain() { return angka("lain", 60, 10, 300); }
     /** Berapa jam daftar video disimpan sebelum diambil lagi. */
     public synchronized int jamSimpan() { return angka("jam", 24, 6, 168); }
+
+    // ---- Blokir, sakelar, dan kanal pilihan, semuanya dari kabar.json ----
+    /** {"blokir":{"kanal":["UC..."],"video":["..."]}}: paling banyak 100 kanal dan 500 video. Kanal ditulis sebagai UU... */
+    public synchronized java.util.Set<String> larang() {
+        java.util.Set<String> r = new java.util.HashSet<String>();
+        JSONObject b = kabar.optJSONObject("blokir");
+        JSONArray k = b == null ? null : b.optJSONArray("kanal"), v = b == null ? null : b.optJSONArray("video");
+        for (int i = 0; k != null && i < k.length() && i < 100; i++) if (k.optString(i).matches("UC[\\w-]{22}")) r.add("UU" + k.optString(i).substring(2));
+        for (int i = 0; v != null && i < v.length() && i < 500; i++) if (v.optString(i).matches("[\\w-]{11}")) r.add(v.optString(i));
+        return r;
+    }
+
+    public synchronized JSONArray videoLarang() {
+        JSONArray r = new JSONArray();
+        for (String x : larang()) if (x.length() == 11) r.put(x);
+        return r;
+    }
+
+    /** {"fitur":{"hp":false}} mematikan satu bagian saja. Yang tidak ditulis tetap hidup. */
+    public synchronized boolean fitur(String k) { JSONObject f = kabar.optJSONObject("fitur"); return f == null || f.optBoolean(k, true); }
+
+    /** {"pilihan":[{"id":"UC...","nama":"...","sampai":"2027-02-28","list":"PL..."}]}: paling banyak 6, tanpa sampai berarti terus tampil. */
+    public synchronized JSONArray pilihan(String hari) throws JSONException {
+        JSONArray a = fitur("pilihan") ? kabar.optJSONArray("pilihan") : null, r = new JSONArray();
+        for (int i = 0; a != null && i < a.length() && r.length() < 6; i++) {
+            JSONObject x = a.optJSONObject(i);
+            if (x == null || !x.optString("id").matches("UC[\\w-]{22}") || potong(x.optString("nama"), 40).isEmpty()) continue;
+            if (!x.optString("sampai").isEmpty() && hari.compareTo(x.optString("sampai")) > 0) continue;
+            String uu = "UU" + x.getString("id").substring(2), l = x.optString("list");
+            r.put(new JSONObject().put("id", l.matches("PL[\\w-]{10,60}") ? l : uu).put("ikon", uu).put("title", potong(x.getString("nama"), 40)));
+        }
+        return r;
+    }
 
     // ---- Pencarian luas ----
     public synchronized boolean luas() { JSONObject c = kabar.optJSONObject("cari"); return c == null || c.optBoolean("luas", true); }

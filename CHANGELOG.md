@@ -2,6 +2,23 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
+## 1.2 - TANGGAL-RILIS
+
+**Sudah memakai KanalKu? Jangan hapus versi lama.** Di versi 1.1, buka **Orang tua → Update**. Di versi 1.0, pasang 1.2 langsung di atasnya. PIN, kanal, dan pengaturan tetap tersimpan.
+
+- **Empat tema dengan karakternya sendiri:** Luar angkasa, Taman bunga, Dunia dino, dan Istana putri. Warna, pembuka, dan gerakannya ikut berubah. Dipilih saat pertama dipasang, dan bisa diganti di **Orang tua → Tema**.
+- **Kontrol dari HP.** Pindai kode di **Orang tua → Lewat HP**, lalu masukkan PIN. Dari HP, ayah bunda bisa menjeda video, mengatur suara dan kecepatan, mengubah sisa waktu, memakai remote, mengetik pencarian, serta menambah dan mengurutkan kanal. HP dan TV harus di Wi-Fi yang sama. Paling banyak 4 HP, dan bisa diputus satu per satu dari TV.
+- **Pengingat waktu** saat sisa 5 menit dan 1 menit, supaya anak tidak kaget waktu layarnya menutup.
+- **110 kanal anak untuk dipilih.** Halaman Tambah kanal langsung menampilkan daftarnya, dan 30 kanal awal untuk pemasangan baru diperbarui. Kanal yang sudah dipilih tidak berubah.
+- **Layar istirahat.** Halaman utama dan halaman kanal yang didiamkan 5 menit menampilkan jam besar, lalu KanalKu menutup sendiri 10 menit kemudian. Video tidak terganggu.
+- **Halaman Pesan baru** dengan kode QR untuk membagikan KanalKu ke ayah bunda lain.
+- **Video di bawah 1 menit tidak ditampilkan**, supaya cuplikan iklan dan teaser tidak ikut muncul.
+- **Tombol berikon** di semua layar, tombol kembali di pemutar untuk layar sentuh, dan sisa waktu di halaman kanal dan pemutar.
+- **Ikon dan banner TV baru.**
+- Kembali dari aplikasi lain lebih mulus, tanpa layar berkedip.
+- Kanal atau video yang bermasalah bisa diblokir dari jauh oleh pembuat KanalKu untuk semua perangkat.
+- Kebijakan privasi menjelaskan kontrol dari HP. Lihat [PRIVASI.md](PRIVASI.md).
+
 ## 1.1 - 2026-12-30
 
 **Sudah memakai versi 1.0? Pasang 1.1 langsung di atasnya, jangan hapus versi lama.** PIN, kanal, dan pengaturan tetap tersimpan. Sesudah ini, versi baru bisa dipasang dari **Orang tua → Update**.
