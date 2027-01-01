@@ -9,6 +9,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 - **Empat tema dengan karakternya sendiri:** Luar angkasa, Taman bunga, Dunia dino, dan Istana putri. Warna, pembuka, dan gerakannya ikut berubah. Dipilih saat pertama dipasang, dan bisa diganti di **Orang tua → Tema**.
 - **Kontrol dari HP.** Pindai kode di **Orang tua → Lewat HP**, lalu masukkan PIN. Dari HP, ayah bunda bisa menjeda video, mengatur suara dan kecepatan, mengubah sisa waktu, memakai remote, mengetik pencarian, serta menambah dan mengurutkan kanal. HP dan TV harus di Wi-Fi yang sama. Paling banyak 4 HP, dan bisa diputus satu per satu dari TV.
 - **Pengingat waktu** saat sisa 5 menit dan 1 menit, supaya anak tidak kaget waktu layarnya menutup.
+- **Layar waktu habis dan jam tidur lebih jelas.** Batas hari ini atau jam tidurnya ditulis di layar, beserta cara mengubahnya.
 - **110 kanal anak untuk dipilih.** Halaman Tambah kanal langsung menampilkan daftarnya, dan 30 kanal awal untuk pemasangan baru diperbarui. Kanal yang sudah dipilih tidak berubah.
 - **Layar istirahat.** Halaman utama dan halaman kanal yang didiamkan 5 menit menampilkan jam besar, lalu KanalKu menutup sendiri 10 menit kemudian. Video tidak terganggu.
 - **Halaman Pesan baru** dengan kode QR untuk membagikan KanalKu ke ayah bunda lain.
