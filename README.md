@@ -2,6 +2,7 @@
 <h1 align="center">KanalKu</h1>
 <p align="center"><b>Tontonan pilihan ayah bunda</b><br>Aplikasi Android gratis untuk TV, set-top box, HP, dan head unit</p>
 <p align="center"><a href="https://github.com/triresal/kanalku-app/releases/latest"><img src="https://img.shields.io/github/downloads/triresal/kanalku-app/total?label=diunduh&amp;color=238400&amp;style=for-the-badge" alt="Jumlah unduhan KanalKu"></a></p>
+<p align="center"><a href="https://triresal.github.io/kanalku-link/"><b>triresal.github.io/kanalku-link</b></a><br>Lihat fitur, cara pasang, dan unduh KanalKu</p>
 
 Anak suka menonton video, tetapi tidak semua yang muncul berikutnya cocok untuk mereka. Di KanalKu, ayah bunda yang memilih kanalnya. Anak hanya melihat kanal itu: tanpa rekomendasi lain, tanpa Shorts, dan dengan waktu nonton yang bisa dibatasi. Kalau ada satu video yang kurang cocok, tahan videonya dan video itu langsung hilang.
 
@@ -50,7 +51,7 @@ Butuh Android 5.0 atau lebih baru, internet, dan Android System WebView versi te
 > [!IMPORTANT]
 > **Sudah memakai versi 1.0?** Pasang 1.1 langsung di atasnya, **jangan hapus versi lama**. PIN, kanal, dan pengaturan tetap tersimpan. Sesudah 1.1, versi baru bisa dipasang dari **Orang tua → Update**.
 
-Unduh KanalKu hanya dari halaman ini. Kode SHA-256 setiap APK ditulis di catatan rilisnya, supaya keaslian filenya bisa diperiksa.
+Unduh KanalKu hanya dari halaman ini atau dari [triresal.github.io/kanalku-link](https://triresal.github.io/kanalku-link/), yang mengambil APK dari rilis di sini. Kode SHA-256 setiap APK ditulis di catatan rilisnya, supaya keaslian filenya bisa diperiksa.
 
 ## Memilih kanal yang cocok
 
