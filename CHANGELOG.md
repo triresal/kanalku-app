@@ -2,7 +2,7 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
-## 1.2 - TANGGAL-RILIS
+## 1.2 - 2027-01-01
 
 **Sudah memakai KanalKu? Jangan hapus versi lama.** Di versi 1.1, buka **Orang tua → Update**. Di versi 1.0, pasang 1.2 langsung di atasnya. PIN, kanal, dan pengaturan tetap tersimpan.
 

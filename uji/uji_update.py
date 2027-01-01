@@ -4,15 +4,16 @@
 Butuh: emulator yang sudah menyala, build/update/KanalKu-1.{1,2,3}.apk dari alat/apk_uji_update.sh,
 dan pip install websocket-client.
 
-Urutannya: pasang 1.1, pilih kanal, buat PIN, ganti tema dan waktu, buka Update, unduh 1.2 (sekali terputus,
+Urutannya: pasang 1.1 (dari kode rilis v1.1), pilih kanal, buat PIN, ganti tema dan waktu, buka Update, unduh 1.2 (sekali terputus,
 lalu diulang), beri izin memasang di pengaturan Android, pasang, lalu pastikan versinya naik dan semua pengaturan
-tetap ada. Setelah itu 1.3 dikirim lewat halaman HP, dan GitHub yang sebenarnya dicoba juga.
+tetap ada. Setelah itu 1.3 dikirim lewat halaman HP, GitHub yang sebenarnya dicoba, dan 1.2 dipasang baru
+untuk memeriksa langkah pertamanya: tema, persetujuan, PIN, lalu kanal.
 GAMBAR=1 menulis tangkapan layar ke catatan sebagai base64.
 
-Dengan argumen "github", yang diperiksa adalah apakah KanalKu 1.0 dan 1.1 bisa membaca status dari GitHub di Android ini,
+Dengan argumen "github", yang diperiksa adalah apakah KanalKu 1.0, 1.1, dan 1.2 bisa membaca status dari GitHub di Android ini,
 dan apa yang tampil sehari kemudian bila tidak bisa.
 """
-import base64, hashlib, http.server, json, os, re, subprocess, sys, threading, time, urllib.request
+import base64, hashlib, hmac, http.server, json, os, re, subprocess, sys, threading, time, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 import websocket
 
@@ -257,8 +258,12 @@ def warna_awal():
     potret('warna_awal', m); ok('pink' in J and 'biru' not in J, 'warna awal pink, tanpa layar biru')
 
 
-def masuk_menu():
+def masuk_menu(baru=False):
+    """baru = layar "Yang baru" harus tampil. Hanya sekali, saat menu pertama dibuka sesudah update dari 1.1."""
     ok(ke('#home .pk'), 'tombol Orang tua tercapai dengan panah'); tekan('ok'); tunggu(lambda: layar() == 'pin', 10, 'PIN'); tekan(*'1234')
+    tunggu(lambda: layar() in ('parent', 'baru12'), 15, 'menu'); ada = layar() == 'baru12'
+    if baru or ada: ok(ada == baru, 'layar Yang baru ' + ('tampil sekali sesudah update' if baru else 'tidak tampil lagi'))
+    if ada: potret('yang_baru'); ok(ke('#baru12 [data-f=b12n]'), 'Nanti tercapai'); tekan('ok')
     return ok(tunggu(lambda: layar() == 'parent', 15, 'menu'), 'menu orang tua terbuka dengan PIN 1234')
 
 
@@ -296,15 +301,23 @@ def main():
 
     # Sesudah update
     sh('input', 'keyevent', '3'); time.sleep(2); ok(buka() and tunggu(lambda: layar() == 'home', 20, 'home'), '1.2 terbuka langsung di halaman utama, tidak mengulang persetujuan'); potret('sesudah_update')
-    ok(ev("document.querySelectorAll('#homeG .k').length") == 30 and ev("document.getElementById('app').className.indexOf('bunga')>=0"), '30 kanal dan tema tetap ada'); masuk_menu()
+    ok(ev("document.querySelectorAll('#homeG .k').length") == 30 and ev("document.getElementById('app').className.indexOf('bunga')>=0"), '30 kanal dan tema tetap ada'); masuk_menu(True)
     ok(teks('#uu') == 'Versi 1.2' and ev("document.querySelector('[data-f=limit].sel').textContent") == '2 jam', 'versi 1.2, waktu 2 jam tetap ada'); potret('menu_1.2')
 
     # 1.3 dikirim lewat halaman HP, dengan izin yang dicabut dulu
     if sdk >= 26: sh('cmd', 'appops', 'set', P, 'REQUEST_INSTALL_PACKAGES', 'default'); time.sleep(2); sh('input', 'keyevent', '3'); time.sleep(1); buka(); tunggu(lambda: layar() == 'home', 20); masuk_menu()
-    ok(ke('#parent [data-f=phone]'), 'Lewat HP tercapai'); tekan('ok'); tunggu(lambda: layar() == 'phone', 10); time.sleep(1); alamat = teks('#url'); print('  alamat', alamat); m = re.search(r':(\d{4,5})', alamat); po = m.group(1) if m else '8090'
-    adb('forward', 'tcp:8099', 'tcp:' + po)
+    ok(ke('#parent [data-f=phone]'), 'Lewat HP tercapai')
+    # Alamat di kode QR hanya ada sebagai gambar, jadi dicatat saat TV membuatnya.
+    ev("(function(){var L=window.Layar;window.Layar={call:function(k,c,a,b){var r=L.call(k,c,a,b);if(c==='phoneOn')window.__alamat=r;return r}};return 1})()"); tekan('ok'); tunggu(lambda: layar() == 'phone', 10); time.sleep(1); alamat = ev('window.__alamat') or ''; m = re.fullmatch(r'http://[\d.]+:(\d{4,5})/?#([0-9a-f]{32})', alamat); ok(m, 'kode QR berisi alamat dan kunci')
+    po, kode = m.groups() if m else ('8090', ''); adb('forward', 'tcp:8099', 'tcp:' + po)
     def kirim(jalur, b, h): return json.load(urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8099' + jalur, b, dict(h, **{'X-Layar-Anak': '1'})), timeout=90))
-    try: tk = kirim('/masuk', b'token=', {'Content-Type': 'application/x-www-form-urlencoded'})['token']; r = kirim('/update', isi['1.3'], {'X-Token': tk, 'Content-Type': 'application/octet-stream'})
+    def mac(k, x): return hmac.new(k.encode(), x.encode(), hashlib.sha256).hexdigest()
+    def borang(jalur, **f): return kirim(jalur, urllib.parse.urlencode(f).encode(), {'Content-Type': 'application/x-www-form-urlencoded'})
+    # Sama seperti desain/hp.src.html: sambungkan dengan kunci QR, buktikan PIN, lalu tanda tangani kirimannya.
+    try:
+        hid = '0123456789abcdef'; k = mac(kode, 'hp|' + hid); borang('/sambung', id=hid, nama='HP Uji', m=mac(k, 'sambung'))
+        acak = borang('/tantang', id=hid)['r']; borang('/buka', id=hid, m=mac(k, 'pin|%s|1234' % acak)); ok(True, 'HP tersambung dan PIN diterima')
+        r = kirim('/update', isi['1.3'], {'X-Id': hid, 'X-Nomor': '1', 'X-Bukti': mac(mac(k, 'sesi|' + acak), '1|unggah|%d' % len(isi['1.3'])), 'Content-Type': 'application/octet-stream'})
     except Exception as e: r = {'error': repr(e)}
     ok(r.get('ver') == '1.3', 'APK 1.3 diterima dari HP ' + json.dumps(r)); ok(izin_lalu_pasang(33, sdk), 'UPDATE 1.2 KE 1.3 TERPASANG LEWAT HP')
 
@@ -328,6 +341,19 @@ def main():
         ok(tunggu(lambda: 'Belum berhasil' in teks('#vbx'), 120, 'unduh github'), 'berkas yang bukan APK KanalKu ditolak')
         adb('root'); time.sleep(3); f = os.path.join(DIR, 'github.bin'); print([adb('pull', d % P, f)[-120:] for d in ('/data/data/%s/cache/update.apk', '/storage/emulated/0/Android/data/%s/cache/update.apk') if not os.path.exists(f)]); b = open(f, 'rb').read() if os.path.exists(f) else subprocess.run(['adb', 'exec-out', 'run-as', P, 'cat', 'cache/update.apk'], capture_output=True).stdout
         ok(hashlib.sha256(b).hexdigest() == sha, 'UNDUHAN DARI GITHUB UTUH DI ANDROID INI (%d byte)' % len(b)); potret('github')
+    pasang_baru()
+
+
+def pasang_baru():
+    """1.2 di perangkat yang belum pernah memakai KanalKu: pilih tema, setuju, buat PIN, pilih kanal."""
+    kabar['terbaru'] = None; adb('uninstall', P); print(adb('install', DIR + '/KanalKu-1.2.apk', t=240)); ok(versi() == 32, '1.2 terpasang baru')
+    if not ok(buka(), '1.2 baru terbuka'): return
+    ok(layar() == 'tema', 'langkah 1: pilih tema'); ok(ke('#tema [data-f=pt][data-a="2"]'), 'Dunia dino tercapai'); tekan('ok'); potret('langkah_tema')
+    ok(ke('#tmb'), 'Lanjut tercapai'); tekan('ok'); ok(tunggu(lambda: layar() == 'awal', 10, 'awal'), 'langkah 2: persetujuan'); potret('langkah_setuju')
+    ok(ke('#awal [data-f=setuju]'), 'Setuju tercapai'); tekan('ok'); ok(tunggu(lambda: layar() == 'pin', 10, 'pin'), 'langkah 3: PIN'); tekan(*'12341234')
+    ok(tunggu(lambda: layar() == 'edit', 15, 'edit'), 'langkah 4: pilih kanal'); ok(ke('#edit [data-f=semua]'), 'Pilih semua tercapai'); tekan('ok'); ok(ke('#edit [data-f=selesai]'), 'Selesai tercapai'); tekan('ok')
+    ok(tunggu(lambda: layar() == 'home', 10, 'home') and ev("document.querySelectorAll('#homeG .k').length") == 30 and ev("document.getElementById('app').classList.contains('dino')"), 'PASANG BARU 1.2: 30 kanal dengan tema Dunia dino'); potret('pasang_baru')
+    masuk_menu()
 
 
 def simpanan(k):
@@ -345,14 +371,14 @@ def jam(detik):
 
 def github():
     print('Android', sh('getprop', 'ro.build.version.release'), 'API', sh('getprop', 'ro.build.version.sdk')); adb('root'); time.sleep(4); adb('wait-for-device')
-    for v, k in (('1.0', ('stIsi', 'stGagal', 'stKali')), ('1.1', ('kbIsi', 'kbGagal', 'kbKali'))):
+    for v, k in (('1.0', ('stIsi', 'stGagal', 'stKali')), ('1.1', ('kbIsi', 'kbGagal', 'kbKali')), ('1.2', ('kbIsi', 'kbGagal', 'kbKali'))):
         adb('uninstall', P); print(adb('install', '%s/asli-%s.apk' % (DIR, v), t=240)[-60:])
         for _ in range(8): sh('am', 'start', '-n', P + '/.MainActivity'); time.sleep(9); sh('input', 'keyevent', '3'); time.sleep(1.5)
         a, g, n = (simpanan(x) for x in k); print('KanalKu', v, '| status terbaca:', a[:60].replace('\n', ' ') or 'TIDAK', '| gagal sejak:', g, '| kali:', n)
-        if v == '1.1': ok('aktif' in a, 'KANALKU 1.1 MEMBACA STATUS DARI GITHUB DI ANDROID INI')
+        if v != '1.0': ok('aktif' in a, 'KANALKU %s MEMBACA STATUS DARI GITHUB DI ANDROID INI' % v)
         else: print('KETERANGAN 1.0:', 'terbaca' if 'aktif' in a else 'TIDAK TERBACA')
         print('jam maju 25 jam:', jam(25 * 3600)); sh('am', 'force-stop', P); sh('am', 'start', '-n', P + '/.MainActivity'); time.sleep(14); sambung(); s = layar(); print('KanalKu', v, 'sehari kemudian: layar', s, '|', teks('.s.on')[:120].replace('\n', ' ')); potret('sehari_%s' % v)
-        if v == '1.1': ok(s and s != 'rehat', 'KANALKU 1.1 TETAP BISA DIPAKAI SEHARI KEMUDIAN')
+        if v != '1.0': ok(s and s != 'rehat', 'KANALKU %s TETAP BISA DIPAKAI SEHARI KEMUDIAN' % v)
 
 
 try: github() if 'github' in sys.argv else main()
