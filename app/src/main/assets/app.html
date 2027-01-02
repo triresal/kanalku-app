@@ -1001,9 +1001,9 @@ document.addEventListener('touchstart',function(e){y0=yl=e.touches[0].clientY;tl
 document.addEventListener('touchend',function(){cls($('app'),'sentuh',false);var g=$(cur+'G');if(g&&Math.abs(yv)>.15){cls($('app'),'luncur',true);setY(g,batas(g,(Y[g.id]||0)-yv*260/zoom))}},{passive:true});
 document.addEventListener('touchmove',function(e){var g=$(cur+'G'),y=e.touches[0].clientY,d=e.timeStamp-tl;if(!g)return;if(d>0){yv=yv*.4+(y-yl)/d*.6;yl=y;tl=e.timeStamp}cls($('app'),'sentuh',true);setY(g,batas(g,g0-(y-y0)/zoom))},{passive:true});
 // Mouse dan air mouse: roda menggulir, tombol kiri menarik. Klik di akhir tarikan tidak dianggap memilih.
-document.addEventListener('wheel',function(e){var g=$(cur+'G');if(!g||!e.deltaY)return;batal();cls($('app'),'luncur',false);setY(g,batas(g,(Y[g.id]||0)+e.deltaY*(e.deltaMode===1?40:e.deltaMode===2?500:1)/zoom))},{passive:true});
+document.addEventListener('wheel',function(e){var g=$(cur+'G');if(!g||!g.parentNode.contains(e.target)||!e.deltaY||e.ctrlKey)return;batal();cls($('app'),'luncur',false);setY(g,batas(g,(Y[g.id]||0)+e.deltaY*(e.deltaMode===1?40:e.deltaMode===2?g.parentNode.clientHeight*zoom:1)/zoom))},{passive:true});
 var tm=null;
-document.addEventListener('mousedown',function(e){var g=$(cur+'G');tm=g&&!e.button?{g:g,y:e.clientY,a:Y[g.id]||0,j:0}:null});
+document.addEventListener('mousedown',function(e){var g=$(cur+'G');tm=g&&g.parentNode.contains(e.target)&&!e.button?{g:g,y:e.clientY,a:Y[g.id]||0,j:0}:null});
 document.addEventListener('mousemove',function(e){if(!tm)return;if(e.buttons===0||tm.g!==$(cur+'G')){tm=null;cls($('app'),'sentuh',false);return}var d=e.clientY-tm.y;if(!tm.j&&Math.abs(d)<=14)return;tm.j=1;cls($('app'),'luncur',false);cls($('app'),'sentuh',true);setY(tm.g,batas(tm.g,tm.a-d/zoom))});
 document.addEventListener('mouseup',function(){if(tm&&tm.j){habisTahan=Date.now();cls($('app'),'sentuh',false)}tm=null});
 document.addEventListener('dragstart',function(e){e.preventDefault()});
