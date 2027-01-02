@@ -14,6 +14,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 - **Layar istirahat.** Halaman utama dan halaman kanal yang didiamkan 5 menit menampilkan jam besar, lalu KanalKu menutup sendiri 10 menit kemudian. Video tidak terganggu.
 - **Halaman Pesan baru** dengan kode QR untuk membagikan KanalKu ke ayah bunda lain.
 - **Video di bawah 1 menit tidak ditampilkan**, supaya cuplikan iklan dan teaser tidak ikut muncul.
+- **Kanal dan video diatur di satu tempat.** Video yang diblokir sekarang ada di **Orang tua → Kanal & video**, di sebelah Tambah kanal.
 - **Kecepatan video di menu orang tua.** Pilih 1x, 0,75x, atau 0,5x sekali saja, dan tetap dipakai di semua kanal sampai diganti lagi.
 - **Mode ringan.** Mematikan **Animasi latar** di menu Tema sekarang juga membuat videonya lebih ringan, untuk head unit dan perangkat yang terasa berat. Gambarnya sedikit kurang tajam.
 - **Tombol berikon** di semua layar, tombol kembali di pemutar untuk layar sentuh, dan sisa waktu di halaman kanal dan pemutar.

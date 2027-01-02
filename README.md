@@ -16,7 +16,7 @@ Anak suka menonton video, tetapi tidak semua yang muncul berikutnya cocok untuk 
 - **Pilih kanalnya sendiri.** Mulai dari 30 kanal anak, lalu tambah kanal lain dari daftar 110 kanal anak. Kanal, playlist, dan video juga bisa ditambah lewat HP.
 - **Video untuk anak didahulukan.** Semua video dari kanal yang dipilih tampil, kecuali Shorts dan video khusus dewasa. Yang ditandai YouTube "dibuat untuk anak" ditaruh lebih dulu.
 - **Kontrol dari HP.** Jeda, suara, sisa waktu, urutan kanal, dan remote TV bisa diatur dari HP di Wi-Fi yang sama. Tanpa memasang aplikasi di HP, dan dikunci PIN.
-- **Blokir video dengan sekali tahan.** Tahan videonya sekitar satu detik dengan jari atau tombol OK di remote. Video itu hilang dari halaman kanal, Putar acak, dan Cari. Mengembalikannya lewat **Orang tua → Atur video**, jadi tetap butuh PIN.
+- **Blokir video dengan sekali tahan.** Tahan videonya sekitar satu detik dengan jari atau tombol OK di remote. Video itu hilang dari halaman kanal, Putar acak, dan Cari. Mengembalikannya lewat **Orang tua → Kanal & video → Video diblokir**, jadi tetap butuh PIN.
 - **Label kanal.** Saat menambah kanal, KanalKu memberi tahu apakah YouTube menandainya untuk anak. Label ini membantu, tetapi tidak menggantikan pengawasan orang tua.
 - **Batasi waktu nonton.** Atur lama menonton per hari dan jam tidur, termasuk waktu pilihan sendiri. Anak diingatkan saat sisa 5 menit dan 1 menit, lalu layarnya menutup sendiri.
 - **Tambah waktu dengan PIN.** Tambah 5, 10, 15 menit, atau atur sendiri. Video tadi lanjut dari menit terakhirnya.
