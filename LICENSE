@@ -4,5 +4,5 @@ Kode, desain, dan gambar di repositori ini tidak boleh disalin, diubah, atau
 disebarkan tanpa izin tertulis dari pembuatnya.
 
 Pengecualian:
-- Huruf Fredoka di desain/huruf memakai SIL Open Font License 1.1 (lihat OFL.txt).
+- Huruf Fredoka (fredoka-sisa) di desain/huruf memakai SIL Open Font License 1.1 (lihat OFL.txt, ikut di dalam aplikasi sebagai lisensi-fredoka.txt).
 - Gradle Wrapper (gradlew, gradlew.bat, gradle/wrapper) memakai Apache License 2.0.

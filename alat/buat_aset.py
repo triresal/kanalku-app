@@ -5,7 +5,7 @@ import os
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import base64,json,re,random
 from PIL import Image
-f={w:base64.b64encode(open('desain/huruf/fredoka-latin-%d-normal.woff2'%w,'rb').read()).decode() for w in(400,500,700)}
+f={n:base64.b64encode(open('desain/huruf/%s.woff2'%n,'rb').read()).decode() for n in('kanalku-400','kanalku-700','fredoka-sisa-500','fredoka-sisa-700')}
 d=json.load(open('desain/desain.json')); S=d['SPACE']
 svg=lambda c,b,st='':'<svg class="%s" style="%s" width="1280" height="720" viewBox="0 0 1280 720" overflow="visible">%s</svg>'%(c,st,b)
 g=re.findall(r'<g class="kedip" fill="(#\w+)"[^>]*>(.*?)</g>',S)
@@ -83,7 +83,7 @@ KAR['__QRH__']=J(qr_halaman())
 KAR['__KM__']=J({n:T('lingkaran/%s-melambai.svg'%n).strip() for n in KN})
 def r(s):
     for k,v in KAR.items(): s=s.replace(k,v)
-    for k,v in dict(__F400__=f[400],__KONTAK__=KONTAK,__IKON__=IK,__F500__=f[500],__F700__=f[700],__SKY__=sky,__HERO__=hero,__HUD__=hud,__STARHP__=hpbg,__HHERO__=hhero,__CC1__=json.dumps(d['T1']['CC']),__PAL__=json.dumps(PAL),__TG__=TG[0],__MOTIF__=json.dumps(d['M']).replace('</','<\\/'),__CM__=json.dumps(CM,ensure_ascii=False),__CC__=json.dumps(d['CC'])).items(): s=s.replace(k,v)
+    for k,v in dict(__K400__=f['kanalku-400'],__K700__=f['kanalku-700'],__KONTAK__=KONTAK,__IKON__=IK,__F500__=f['fredoka-sisa-500'],__F700__=f['fredoka-sisa-700'],__SKY__=sky,__HERO__=hero,__HUD__=hud,__STARHP__=hpbg,__HHERO__=hhero,__CC1__=json.dumps(d['T1']['CC']),__PAL__=json.dumps(PAL),__TG__=TG[0],__MOTIF__=json.dumps(d['M']).replace('</','<\\/'),__CM__=json.dumps(CM,ensure_ascii=False),__CC__=json.dumps(d['CC'])).items(): s=s.replace(k,v)
     return s
 TG=['']
 def tulis(nama,s,app):
@@ -93,4 +93,5 @@ import os
 # Banner disimpan utuh supaya perpaduan warnanya tetap halus.
 for t,p,z in(('xhdpi/banner','desain/gambar/banner.png',(640,360)),('xxxhdpi/icon','desain/gambar/ikon.png',(192,192)),('xxxhdpi/ikon_latar','desain/gambar/adaptif.png',(432,432))):
     os.makedirs('app/src/main/res/drawable-'+t.split('/')[0],exist_ok=True); im=Image.open(p).convert('RGBA').resize(z,Image.LANCZOS); im=im.convert('RGB') if 'banner' in t else (im.quantize(256,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE) if 'latar' not in t else im.convert('RGB').quantize(256,dither=Image.Dither.NONE)); im.save('app/src/main/res/drawable-%s.png'%t,optimize=True)
-
+# Lisensi huruf Fredoka wajib ikut di dalam aplikasi.
+import shutil; shutil.copyfile('desain/huruf/OFL.txt','app/src/main/assets/lisensi-fredoka.txt')

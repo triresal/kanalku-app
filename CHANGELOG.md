@@ -15,7 +15,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 - **Halaman Pesan baru** dengan kode QR untuk membagikan KanalKu ke ayah bunda lain.
 - **Video di bawah 1 menit tidak ditampilkan**, supaya cuplikan iklan dan teaser tidak ikut muncul.
 - **Tombol berikon** di semua layar, tombol kembali di pemutar untuk layar sentuh, dan sisa waktu di halaman kanal dan pemutar.
-- **Ikon dan banner TV baru.**
+- **Logo, huruf, dan ikon baru.** Gembok dan bintang KanalKu digambar ulang, semua tulisan memakai huruf buatan sendiri (Kanalku Font), dan ikon tombolnya seragam. Ikon aplikasi dan banner TV ikut baru.
 - Kembali dari aplikasi lain lebih mulus, tanpa layar berkedip.
 - Kanal atau video yang bermasalah bisa diblokir dari jauh oleh pembuat KanalKu untuk semua perangkat.
 - Kebijakan privasi menjelaskan kontrol dari HP. Lihat [PRIVASI.md](PRIVASI.md).

@@ -114,4 +114,4 @@ Cara membuat, menguji, dan merilis aplikasi ada di [docs/PENGEMBANGAN.md](docs/P
 
 ## Lisensi
 
-Hak cipta dilindungi, lihat [LICENSE](LICENSE). Huruf Fredoka memakai [SIL Open Font License](desain/huruf/OFL.txt). Nama dan ikon kanal milik pemiliknya masing-masing.
+Hak cipta dilindungi, lihat [LICENSE](LICENSE). Kanalku Font dibuat khusus untuk KanalKu. Huruf Fredoka memakai [SIL Open Font License](desain/huruf/OFL.txt). Nama dan ikon kanal milik pemiliknya masing-masing.
