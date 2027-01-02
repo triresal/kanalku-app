@@ -211,9 +211,10 @@ public class Core {
 
     // ---- Pilihan pemutar: cc = subtitle (0/1), vol = volume (0-100),
     // tema = 0 luar angkasa, 1 taman bunga, 2 dunia dino, 3 istana putri. Tiap tema punya satu karakter ----
-    public synchronized int opt(String k) { return (int) num("opt:" + k, k.equals("vol") ? 100 : 0); }
+    public synchronized int opt(String k) { return (int) num("opt:" + k, k.equals("vol") || k.equals("kec") ? 100 : 0); }
     public synchronized void setOpt(String k, int v) {
-        int max = k.equals("cc") ? 1 : k.equals("tema") ? 3 : k.equals("vol") ? 100 : -1;
+        if (k.equals("kec") && v != 50 && v != 75 && v != 100) return;
+        int max = k.equals("kec") ? 100 : k.equals("cc") ? 1 : k.equals("tema") ? 3 : k.equals("vol") ? 100 : -1;
         if (max > 0) s.put("opt:" + k, String.valueOf(Math.max(0, Math.min(max, v))));
     }
 
