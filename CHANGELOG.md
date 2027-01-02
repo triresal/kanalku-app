@@ -16,6 +16,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 - **Video di bawah 1 menit tidak ditampilkan**, supaya cuplikan iklan dan teaser tidak ikut muncul.
 - **Kanal dan video diatur di satu tempat.** Video yang diblokir sekarang ada di **Orang tua → Kanal & video**, di sebelah Tambah kanal.
 - **Kecepatan video di menu orang tua.** Pilih 1x, 0,75x, atau 0,5x sekali saja, dan tetap dipakai di semua kanal sampai diganti lagi.
+- **Ada penjelasan saat video macet.** Kalau video lama memuat di tengah, muncul pesan internet sedang lambat dengan tombol Coba lagi dan Kembali. Pesannya hilang sendiri begitu videonya lanjut.
 - **Mode ringan.** Mematikan **Animasi latar** di menu Tema sekarang juga membuat videonya lebih ringan, untuk head unit dan perangkat yang terasa berat. Gambarnya sedikit kurang tajam.
 - **Tombol berikon** di semua layar, tombol kembali di pemutar untuk layar sentuh, dan sisa waktu di halaman kanal dan pemutar.
 - **Logo, huruf, dan ikon baru.** Gembok dan bintang KanalKu digambar ulang, semua tulisan memakai huruf buatan sendiri (Kanalku Font), dan ikon tombolnya seragam. Ikon aplikasi dan banner TV ikut baru.
