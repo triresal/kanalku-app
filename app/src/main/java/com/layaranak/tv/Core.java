@@ -227,6 +227,8 @@ public class Core {
     public synchronized void setLemah(boolean x) { lemah = x; }
     public synchronized boolean lemah() { return lemah; }
     public synchronized boolean anim() { return s.get("anim") == null ? !lemah : !"0".equals(s.get("anim")); }
+    /** Animasi dimatikan sendiri oleh orang tua: videonya ikut diringankan. */
+    public synchronized boolean ringan() { return "0".equals(s.get("anim")); }
     public synchronized void setAnim(boolean on) { s.put("anim", on ? "1" : "0"); }
 
     public synchronized JSONArray items() {

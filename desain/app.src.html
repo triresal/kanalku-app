@@ -668,7 +668,7 @@ function parent(f){if(cur!=='parent'&&!/^\[data-f=w/.test(f||''))aturM='';load()
  $('note').textContent=st.left<0?'Tanpa batas waktu':'Sisa hari ini: '+(st.left?mins(st.left):'habis');show('parent',$('parent').querySelector(f||'[data-f=home]'))}
 function tema(f){load();var K=document.querySelectorAll('.kt'),a=st.tema||0,w=awalan&&st.setuju===false;[].forEach.call(K,function(x,i){cls(x,'x',i===a);var k=x.querySelector('.kb');if(!k.innerHTML){k.style.background=LT[i];k.innerHTML='<div class="sk">'+$('bg').querySelector('.t'+i).innerHTML+'</div><div class="kk'+(i===3?' kp':'')+'">'+KL[KN[i]].melambai.replace(/<circle cx="200" cy="200" r="200" fill="#fff"\/>/,'').replace(/ clip-path="[^"]*"/,'')+'</div>'}});
  cls($('tema'),'aw',w);$('tmp').textContent=w?'Semua layar mengikuti pilihan ini. Bisa diganti kapan saja.':'Warna dan gambar di semua layar ikut berubah. Kanal tetap sama.';$('tmt').textContent=w?'Lanjut':'Selesai';
- cls($('ua').parentNode,'on',!!st.anim);$('ua').textContent=st.anim?'Hidup. Matikan kalau perangkat terasa berat.':st.lemah?'Memori perangkat ini kecil, jadi dimatikan supaya lancar. Bisa dinyalakan.':'Mati, supaya perangkat lebih ringan.';show('tema',f?$('tema').querySelector(f):K[a])}
+ cls($('ua').parentNode,'on',!!st.anim);$('ua').textContent=st.anim?'Hidup. Matikan kalau perangkat atau video terasa berat.':st.ringan?'Mati. Video juga lebih ringan, gambarnya sedikit kurang tajam.':st.lemah?'Memori perangkat ini kecil, jadi dimatikan supaya lancar. Bisa dinyalakan.':'Mati, supaya perangkat lebih ringan.';show('tema',f?$('tema').querySelector(f):K[a])}
 var qrT=0;
 function phone(m){var u=call('phoneOn'),ok=u.indexOf('http')===0;load();$('perr').textContent=ok?st.hp?'HP tersambung '+st.hp+' dari 4':'Orang tua bisa mengatur TV ini dari HP.':u==='mati'?'Kontrol dari HP sedang dimatikan sementara. Coba lagi nanti.':'TV belum tersambung ke Wi-Fi. Sambungkan dulu lewat setelan TV.';
  $('pok').style.display=$('kode').style.display=ok?'':'none';if(m!=null||cur!=='phone')$('pst').textContent=m||'';if(ok)$('qr').innerHTML=qr(u);daftarHp();show('phone',cur==='phone'?foc:$('phone').querySelector('[data-f=parent2]'));
@@ -806,7 +806,8 @@ function caption(){if(!pl||!pl.setOption)return;try{if(!st.cc){pl.setOption('cap
 function captions(){ccT=Date.now();caption();setTimeout(caption,900);setTimeout(caption,2500)}
 // Pemutar dibuat sebesar titik layar yang sebenarnya, walau halamannya diperkecil atau diperbesar.
 // YouTube memilih kualitas dari ukuran pemutar. Di head unit lemah (layar kecil, RAM kecil) pemutarnya selebar 640 titik lalu dibesarkan, supaya videonya ringan.
-function kecilkan(w){var p=window.devicePixelRatio||1;return st.lemah&&Math.max(innerWidth,innerHeight)*p<=1100&&w*p>640?640/(w*p):1}
+// Begitu juga di perangkat apa pun kalau orang tua mematikan animasinya sendiri (st.ringan): 640 titik di layar kecil, 854 di layar besar.
+function kecilkan(w){var p=window.devicePixelRatio||1,k=Math.max(innerWidth,innerHeight)*p<=1100,t=k&&(st.lemah||st.ringan)?640:st.ringan?854:0;return t&&w*p>t?t/(w*p):1}
 function size(){var c=$('cv'),f=c.querySelector('iframe'),z;if(!f)return;z=zoom*kecilkan(innerWidth);f.style.width=c.offsetWidth*z+'px';f.style.height=c.offsetHeight*z+'px';f.style.transform=f.style.webkitTransform='scale('+1/z+')'}
 // Sekali tekan langsung menyala atau mati. Pemutar dimuat ulang sebentar supaya YouTube menurutinya.
 function choose(){st.cc=st.cc?0:1;ccM=Date.now()+3000;call('opt','cc',st.cc);sel='cc';hud(paused()?0:4000);clearTimeout(ulangT);ulangT=setTimeout(ulang,700)}
